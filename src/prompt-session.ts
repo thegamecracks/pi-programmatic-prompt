@@ -7,8 +7,8 @@ import type { PromptSnapshot } from "./prompt-snapshot.ts";
 
 /**
  * Result of resolving a prompt spec on the first turn of an extension runtime. An absent `prompt`
- * means pass through Pi's base prompt; `error` is present only on the first resolution and implies
- * `prompt` is the frozen fallback base prompt.
+ * means Pi's base prompt passes through. `error` appears only on the first resolution, where it
+ * means `prompt` is the frozen fallback base prompt.
  */
 export type PromptResolution =
   | { readonly prompt?: string; readonly error?: undefined }
@@ -65,8 +65,9 @@ async function importSpec(specPath: string): Promise<unknown> {
 }
 
 /**
- * Missing spec is inert (`{}`). Valid string returns become the prompt; `undefined`/`null` pass
- * through. Invalid exports, returns, or throws fall back to `snapshot.basePrompt` with an error.
+ * A missing spec is inert (`{}`). A string return becomes the prompt, and `undefined` or `null`
+ * passes through. Invalid exports or returns, or a thrown error, fall back to `snapshot.basePrompt`
+ * with an error.
  */
 async function resolveOnce(specPath: string, snapshot: PromptSnapshot): Promise<PromptResolution> {
   if (!existsSync(specPath)) {

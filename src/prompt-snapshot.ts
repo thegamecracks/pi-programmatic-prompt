@@ -80,13 +80,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/** Throw unless `value` is a plain record, returning it narrowed. */
+/** Throw unless `value` is a plain record, then return it narrowed. */
 function expectRecord(value: unknown, label: string): Record<string, unknown> {
   if (!isRecord(value)) throw new Error(`Invalid prompt snapshot: ${label} must be an object.`);
   return value;
 }
 
-/** Throw when `record` has a property not listed in `allowed`. */
+/** Throw when `record` has a property outside `allowed`. */
 function expectKnownKeys(
   record: Record<string, unknown>,
   allowed: readonly string[],

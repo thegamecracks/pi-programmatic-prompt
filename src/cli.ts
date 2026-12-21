@@ -28,8 +28,8 @@ export interface CliOptions {
 }
 
 /**
- * Parse CLI arguments, accepting only `preview <snapshot.json>` plus `-h`/`--help`. Throws an
- * `Error` with a user-facing message for invalid arguments.
+ * Parse CLI arguments, accepting only `preview <snapshot.json>` plus `-h`/`--help`. Invalid
+ * arguments throw an `Error` with a user-facing message.
  */
 export function parseCliArgs(argv: string[]): CliOptions {
   let help = false;
