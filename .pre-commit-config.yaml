@@ -1,0 +1,61 @@
+# Use prek as a drop-in replacement for pre-commit: https://prek.j178.dev
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+      - id: check-case-conflict
+      - id: check-merge-conflict
+      - id: check-illegal-windows-names
+      - id: check-toml
+      - id: check-yaml
+        args: [--allow-multiple-documents]
+      - id: end-of-file-fixer
+      - id: fix-byte-order-marker
+      - id: trailing-whitespace
+
+  - repo: local
+    hooks:
+      - id: bun-install
+        name: bun install
+        entry: bun install --frozen-lockfile
+        language: system
+        files: ^(package\.json|bun\.lock)$
+        pass_filenames: false
+
+      - id: bun-check
+        name: bun check
+        entry: bun run check
+        language: system
+        types: [text]
+        files: \.(jsx?|tsx?|c(js|ts)|m(js|ts)|d\.(ts|cts|mts)|jsonc?)$
+
+      - id: bun-fmt
+        name: bun fmt
+        entry: bun run fmt:check
+        language: system
+        types: [text]
+        files: \.(jsx?|tsx?|c(js|ts)|m(js|ts)|d\.(ts|cts|mts)|jsonc?|css|md|yml|yaml)$
+
+      - id: bun-lint
+        name: bun lint
+        entry: bun run lint
+        language: system
+        types: [text]
+        files: \.(jsx?|tsx?|c(js|ts)|m(js|ts)|d\.(ts|cts|mts))$
+
+      - id: bun-test
+        name: bun test
+        entry: bun run test
+        language: system
+        types: [text]
+        files: \.(jsx?|tsx?|c(js|ts)|m(js|ts)|d\.(ts|cts|mts))$
+        pass_filenames: false
+
+      # https://lychee.cli.rs/guides/pre-commit/
+      - id: lychee
+        name: lychee
+        entry: lychee
+        language: system
+        types: [text]
+        files: \.(md|mkd|mdx|mdown|mdwn|mkdn|mkdown|markdown|html|htm|css|txt|xml)$
