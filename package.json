@@ -34,7 +34,9 @@
     "@tsconfig/bun": "^1.0.12",
     "@tsconfig/strictest": "^2.0.9",
     "@types/bun": "latest",
-    "eslint-plugin-jsdoc": "^65.8.2"
+    "eslint-plugin-jsdoc": "^65.8.2",
+    "typedoc": "^0.28.20",
+    "typedoc-plugin-markdown": "^4.14.1"
   },
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": "*"
