@@ -1,7 +1,7 @@
 # Development
 
-Set up the repository, run the checks, and build the documentation site. The
-project requires Bun 1.5+.
+Set up the repository, run the checks, and build the documentation site. You'll
+need Bun 1.5+.
 
 ## Install dependencies
 
@@ -25,7 +25,7 @@ bun run lint
 declarations, interfaces and their fields, and top-level constants in source and
 examples; tests are exempt.
 
-Use `bun run fmt:check` in hooks and CI so formatting is verified without
+Use `bun run fmt:check` in hooks and CI so formatting gets verified without
 rewriting files.
 
 ## Run the pre-commit hook
@@ -64,4 +64,4 @@ Build, validate, or preview:
 Rerun the script after changing Markdown or TypeScript docstrings so the staged
 tree and generated API reference stay current. See the
 [documentation site guide](zensical.md) for how pages are published and how to
-add them to the site.
+add one.

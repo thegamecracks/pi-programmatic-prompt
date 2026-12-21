@@ -14,7 +14,7 @@ and docs builds with the commands in
 - `tsconfig.json` extends both `@tsconfig/bun` and `@tsconfig/strictest`, so
   strict flags such as `noUncheckedIndexedAccess` and
   `exactOptionalPropertyTypes` are on.
-- `bun check` is Bun's native TypeScript typechecker, not Biome or `tsc`; it
+- `bun check` is Bun's native TypeScript typechecker, not Biome or `tsc`. It
   fails with TS18003 when the project has no TypeScript inputs, so keep at least
   `src/extension.ts` in the tsconfig include set.
 - `bun lint` loads `eslint-plugin-jsdoc` from `bunfig.toml` to require JSDoc on
