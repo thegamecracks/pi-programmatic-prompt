@@ -1,3 +1,4 @@
+/** Public package interface: the prompt snapshot contract, prompt session, and their adapters. */
 export {
   createPromptSession,
   type PromptResolution,

@@ -1,13 +1,20 @@
+/** Example prompt spec and snapshot fixture showing how to author a prompt from structured options. */
 import type { PromptSnapshot } from "../src/index.ts";
 
-// Example prompt spec: drop the docs block, move addendum before rules, and
-// rebuild the available_skills block from the structured snapshot options.
+/**
+ * Remove the first `<tag>...</tag>` block from `prompt`, returning the trimmed block and remaining
+ * prompt. When the tag is absent, the block is empty and the prompt is unchanged.
+ */
 function takeTag(prompt: string, tag: string): { block: string; prompt: string } {
   const pattern = new RegExp(`\\n?<${tag}>[\\s\\S]*?<\\/${tag}>`, "g");
   const match = prompt.match(pattern)?.[0] ?? "";
   return { block: match.trim(), prompt: prompt.replace(pattern, "") };
 }
 
+/**
+ * Drop the docs block, move addendum before rules, and rebuild the available_skills block from
+ * `snapshot.options.skills`.
+ */
 export default function (snapshot: PromptSnapshot): string {
   let prompt = snapshot.basePrompt;
 

@@ -1,8 +1,13 @@
+/** Pi extension adapter that authors the system prompt through `before_agent_start`. */
 import { type ExtensionAPI, getAgentDir } from "@earendil-works/pi-coding-agent";
 
 import { createPromptSession } from "./prompt-session.ts";
 import { createPromptSnapshot } from "./prompt-snapshot.ts";
 
+/**
+ * Pi extension factory. On each `before_agent_start`, snapshots the chained prompt and asks a
+ * per-runtime session for the fixed session prompt, notifying once on spec failure.
+ */
 export default function programmaticPromptExtension(pi: ExtensionAPI): void {
   const agentDir = getAgentDir();
   const session = createPromptSession();
