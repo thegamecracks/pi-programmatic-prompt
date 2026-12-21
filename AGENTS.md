@@ -42,6 +42,11 @@ bun run lint
   has no network dependency).
 - `bun run fmt` writes formatting; prek uses `bun run fmt:check` so hooks do not
   silently rewrite files.
+- **Editing docs or API docstrings**: see
+  [`docs/zensical.md`](docs/zensical.md). Build and validate with
+  `./scripts/docs.sh build --clean --strict` after `bun install` and
+  `uv sync --locked --group dev`; TypeDoc generates the API reference during the
+  docs build.
 
 ## References
 
@@ -60,6 +65,8 @@ bun run lint
 
 - `src/index.ts`: public package interface re-exporting the snapshot contract
   and prompt session.
+- `scripts/docs.sh`, `zensical.toml`, `typedoc.json`: documentation build
+  staging, site configuration, and API reference generation.
 - `src/prompt-snapshot.ts`, `src/prompt-session.ts`: resolver modules.
 - `src/extension.ts`, `src/cli.ts`: Pi extension and preview CLI adapters.
 - `tests/*.test.ts`: unit and integration tests.

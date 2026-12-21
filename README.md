@@ -125,6 +125,13 @@ The `examples/` directory contains a sample spec and snapshot showing how to
 drop `<docs>`, move `<addendum>` before `<rules>`, and rebuild
 `<available_skills>` from `snapshot.options.skills`.
 
+## Documentation
+
+Rendered documentation lives at
+<https://thegamecracks.github.io/pi-programmatic-prompt/>. Build it locally with
+`./scripts/docs.sh build` or preview it with `./scripts/docs.sh serve`; see
+`docs/zensical.md` for setup and page maintenance.
+
 ## Development
 
 See `AGENTS.md` for commands and implementation notes. Use Bun 1.5+:
