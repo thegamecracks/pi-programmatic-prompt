@@ -18,4 +18,4 @@ typeAware = true
 
 [test]
 coverage = true
-coverageThreshold = 0.9
+coverageThreshold = 1
