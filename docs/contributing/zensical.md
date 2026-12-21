@@ -35,6 +35,10 @@ staged tree and generated API reference stay current.
 
 ## Adding pages and entry points
 
+Place new user-facing pages in the matching Diátaxis directory under `docs/`:
+`tutorials/`, `how-to/`, `reference/`, or `explanation/`. Contributor and agent
+pages live in `docs/contributing/`.
+
 When adding a page, add it to `nav` and the `[project.plugins.llmstxt.sections]`
 entries in `zensical.toml`. If the page lives outside the published globs in
 `scripts/docs.sh`, add it there too.

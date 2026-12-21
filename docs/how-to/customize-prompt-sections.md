@@ -1,0 +1,62 @@
+# Customize prompt sections
+
+Rewrite the chained prompt in a spec by splitting or replacing its named tag
+blocks, or by rebuilding a section from structured snapshot options.
+
+## Start from the example spec
+
+The repository includes
+[`examples/programmatic-prompt.ts`](../../examples/programmatic-prompt.ts),
+which demonstrates three changes against the example fixture:
+
+- removes the `<docs>` block;
+- moves `<addendum>` before `<rules>`;
+- rebuilds `<available_skills>` from `snapshot.options.skills`.
+
+Copy that file to `<agent-dir>/programmatic-prompt.ts` and adjust it, or use its
+`takeTag()` helper in your own spec.
+
+## Remove or reorder a tag block
+
+Parse a tag out of `snapshot.basePrompt` and decide where it goes in the
+returned string. The example helper matches the first block for a tag:
+
+```ts
+function takeTag(
+  prompt: string,
+  tag: string,
+): { block: string; prompt: string } {
+  const pattern = new RegExp(`\\n?<${tag}>[\\s\\S]*?<\\/${tag}>`, "g");
+  const match = prompt.match(pattern)?.[0] ?? "";
+  return { block: match.trim(), prompt: prompt.replace(pattern, "") };
+}
+```
+
+Remove the block from the working string, then join the remaining pieces in the
+order you want.
+
+## Rebuild a section from structured options
+
+Use values under `snapshot.options` instead of parsing text when Pi already
+provides structured data. For example, build `<available_skills>` from the skill
+list:
+
+```ts
+const rebuiltSkills = snapshot.options.skills
+  .map((skill) => `- ${skill.name}: ${skill.description}`)
+  .join("\n");
+const skillsBlock = rebuiltSkills
+  ? `<available_skills>\n${rebuiltSkills}\n</available_skills>`
+  : "";
+```
+
+Omit the block when the resulting string is empty so no empty tag remains.
+
+## Check the result before reloading
+
+Save a snapshot fixture that points at your agent directory and run the
+[offline preview](preview-offline.md). Inspect the printed prompt for accidental
+blank regions or leftover tags, then run `/reload` in Pi.
+
+For the options available to a spec, see the
+[prompt snapshot reference](../reference/prompt-snapshot.md).

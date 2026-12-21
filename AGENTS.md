@@ -7,46 +7,25 @@ core design decision.
 
 ## Tooling
 
-Use Bun 1.5+ ([docs](https://bun.com/llms.txt)) for dependencies, scripts, and
-[tests](https://bun.com/docs/test.md):
-
-```sh
-bun install
-bun test
-bun run check   # native bun check typechecker against tsconfig.json
-bun run fmt     # bun fmt (writes)
-bun run fmt:check
-bun run lint
-```
+Use Bun 1.5+. Run install, tests, checks, formatting, lint, pre-commit hooks,
+and docs builds with the commands in
+[`docs/contributing/development.md`](docs/contributing/development.md).
 
 - `tsconfig.json` extends both `@tsconfig/bun` and `@tsconfig/strictest`, so
   strict flags such as `noUncheckedIndexedAccess` and
   `exactOptionalPropertyTypes` are on.
-- `bun check` ([docs](https://bun.com/docs/runtime/check.md)) is Bun's native
-  TypeScript typechecker, not Biome or `tsc`; run it through `bun run check`,
-  which passes `-p tsconfig.json`.
-- `bun fmt` ([docs](https://bun.com/docs/format.md)) and `bun lint`
-  ([docs](https://bun.com/docs/lint.md)) are Bun's native formatter and linter.
-  `bun lint` loads `eslint-plugin-jsdoc` from `bunfig.toml` to require JSDoc on
+- `bun check` is Bun's native TypeScript typechecker, not Biome or `tsc`; it
+  fails with TS18003 when the project has no TypeScript inputs, so keep at least
+  `src/extension.ts` in the tsconfig include set.
+- `bun lint` loads `eslint-plugin-jsdoc` from `bunfig.toml` to require JSDoc on
   modules, declarations, interfaces/types, interface fields, and top-level
   constants in source and examples; tests are exempt.
-- `bun check` fails with TS18003 when the project has no TypeScript inputs; keep
-  at least `src/extension.ts` in the tsconfig include set.
 - `bunfig.toml` ([docs](https://bun.com/docs/runtime/bunfig.md)) configures the
   formatter, linter, test coverage, and install policy.
-- prek ([docs](https://prek.j178.dev/llms.txt)) is the pre-commit runner:
-  `prek install` installs the git hook and is required once in a fresh clone
-  before commits run hooks; `prek run --all-files` runs hooks manually. The hook
-  config includes local Bun hooks (install, typecheck, format check, lint, test)
-  and a system `lychee` link check (`lychee.toml` is offline-only, so `lychee`
-  has no network dependency).
-- `bun run fmt` writes formatting; prek uses `bun run fmt:check` so hooks do not
-  silently rewrite files.
 - **Editing docs or API docstrings**: see
-  [`docs/zensical.md`](docs/zensical.md). Build and validate with
-  `./scripts/docs.sh build --clean --strict` after `bun install` and
-  `uv sync --locked --group dev`; TypeDoc generates the API reference during the
-  docs build.
+  [`docs/contributing/zensical.md`](docs/contributing/zensical.md). Build and
+  validate with `./scripts/docs.sh build --clean --strict`; TypeDoc generates
+  the API reference during the docs build.
 
 ## References
 
@@ -59,7 +38,8 @@ bun run lint
   `../pi-read-system-prompt/read-system-prompt.ts` for the network-free
   session/capture harness pattern.
 - **When editing the resolver, extension adapter, test harness, preview CLI, or
-  examples**: read `docs/agent-notes.md` for failure modes and harness details.
+  examples**: read `docs/contributing/agent-notes.md` for failure modes and
+  harness details.
 
 ## Package layout
 

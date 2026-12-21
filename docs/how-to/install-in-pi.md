@@ -1,0 +1,38 @@
+# Install the package in Pi
+
+Install `pi-programmatic-prompt` as a discovered Pi package so Pi can reload it
+with its normal lifecycle.
+
+## Install from a local checkout
+
+From the directory that contains your `pi-programmatic-prompt` checkout, run:
+
+```sh
+pi install ./pi-programmatic-prompt
+```
+
+Pi reads the package's `pi.extensions` manifest and loads `src/extension.ts`.
+After changing the spec or context files (`SYSTEM.md`, `APPEND_SYSTEM.md`,
+`AGENTS.md`), run `/reload` in Pi.
+
+## Quick-test a checkout without installing
+
+If you want to try a checkout once, pass it to Pi with `-e`:
+
+```sh
+pi -e ./pi-programmatic-prompt
+```
+
+This path does not use the same package discovery and reload lifecycle as
+`pi install`. Use package discovery for normal use; keep `-e` for short
+experiments.
+
+## Verify the extension is active
+
+Create `<agent-dir>/programmatic-prompt.ts` with a spec that returns
+`snapshot.basePrompt` plus a visible sentence, then run `/reload` and ask Pi a
+question. The reply should follow the spec.
+
+If the extension is missing or the spec fails, Pi notifies you in the session
+and shows `/reload` in the message. Check that the spec default-exports a
+function and returns a string, `undefined`, or `null`, then reload again.

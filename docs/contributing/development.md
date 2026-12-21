@@ -1,0 +1,67 @@
+# Development
+
+Set up the repository, run the checks, and build the documentation site. The
+project requires Bun 1.5+.
+
+## Install dependencies
+
+```sh
+bun install
+```
+
+## Run tests and checks
+
+```sh
+bun test
+bun run check   # native bun check typechecker against tsconfig.json
+bun run fmt     # writes formatting
+bun run fmt:check
+bun run lint
+```
+
+`bun check` is Bun's native TypeScript typechecker, run with `-p tsconfig.json`.
+`bun fmt` and `bun lint` are Bun's native formatter and linter. `bun lint` loads
+`eslint-plugin-jsdoc` from `bunfig.toml` and requires JSDoc on modules,
+declarations, interfaces and their fields, and top-level constants in source and
+examples; tests are exempt.
+
+Use `bun run fmt:check` in hooks and CI so formatting is verified without
+rewriting files.
+
+## Run the pre-commit hook
+
+Install the git hook once in a fresh clone:
+
+```sh
+prek install
+```
+
+Run every hook manually with:
+
+```sh
+prek run --all-files
+```
+
+The hooks run Bun install, typecheck, format check, lint, and tests, plus an
+offline `lychee` link check. `lychee.toml` disables network access.
+
+## Build the documentation site
+
+Install the Python toolchain once in addition to Bun:
+
+```sh
+uv sync --locked --group dev
+```
+
+Build, validate, or preview:
+
+```sh
+./scripts/docs.sh build
+./scripts/docs.sh build --clean --strict   # what CI runs
+./scripts/docs.sh serve
+```
+
+Rerun the script after changing Markdown or TypeScript docstrings so the staged
+tree and generated API reference stay current. See the
+[documentation site guide](zensical.md) for how pages are published and how to
+add them to the site.

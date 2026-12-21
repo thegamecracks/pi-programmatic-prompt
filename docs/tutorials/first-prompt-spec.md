@@ -1,0 +1,89 @@
+# Write your first prompt spec
+
+In this tutorial, we will install `pi-programmatic-prompt` in Pi, author a
+prompt spec that appends an instruction to Pi's base prompt, reload it in a
+session, and preview the spec offline.
+
+You need Pi installed and this repository checked out locally. We will assume
+your Pi agent directory is the default `~/.pi/agent`; if you set
+`PI_CODING_AGENT_DIR`, use that directory instead.
+
+## Install the package
+
+From the directory that contains your `pi-programmatic-prompt` checkout, run:
+
+```sh
+pi install ./pi-programmatic-prompt
+```
+
+Pi records the package and loads the extension from its `pi.extensions`
+manifest. Restart Pi if it was already running, or run `/reload` in an existing
+session.
+
+## Add a prompt spec
+
+Create `~/.pi/agent/programmatic-prompt.ts` with this content:
+
+```ts
+export default function (snapshot) {
+  return `${snapshot.basePrompt}\n\nAlways answer in bullet points.`;
+}
+```
+
+The file default-exports a function. Pi calls it with a snapshot of the base
+prompt, and the returned string becomes the session prompt.
+
+## Reload the spec in Pi
+
+If Pi is not running, start it. In a session, run:
+
+```text
+/reload
+```
+
+Ask Pi a question that normally gets a paragraph answer, such as "What is a hash
+table?". The reply should arrive as a bulleted list. Notice that the instruction
+did not need to be added to `AGENTS.md` or `SYSTEM.md`; it came from
+`programmatic-prompt.ts`.
+
+Edit the file and return `/reload` again. For example, change the sentence to
+`Always answer with one short paragraph.` and ask the same question. The reply
+should switch to a single paragraph, because Pi rebuilt the extension runtime
+and re-evaluated the changed spec.
+
+## Preview the spec offline
+
+The preview CLI runs a spec against a saved snapshot fixture without starting
+Pi. Copy the example fixture to a temporary file:
+
+```sh
+cp examples/snapshot.json /tmp/first-snapshot.json
+```
+
+Open `/tmp/first-snapshot.json` and change its `"agentDir"` value to the
+absolute path of your Pi agent directory, for example:
+
+```json
+"agentDir": "/home/you/.pi/agent",
+```
+
+Run the preview from the repository root:
+
+```sh
+bun src/cli.ts preview /tmp/first-snapshot.json
+```
+
+The command prints the prompt the spec would return for the fixture. Its last
+line should be `Always answer with one short paragraph.` The base prompt above
+it comes from the fixture, so it differs from the prompt in your live Pi
+session.
+
+If the command prints an error on stderr and exits nonzero, read the message,
+fix the spec, and run it again.
+
+We have installed the package, authored and reloaded a spec in Pi, changed it,
+and previewed it offline. Next, read the
+[prompt snapshot reference](../reference/prompt-snapshot.md) for the full set of
+fields available to a spec, or the
+[prompt lifecycle explanation](../explanation/prompt-lifecycle.md) for why the
+prompt stays fixed between reloads.

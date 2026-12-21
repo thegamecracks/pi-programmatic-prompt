@@ -23,20 +23,32 @@ site_dir = "site"
 
 nav = [
   { "Home" = "README.md" },
-  { "Documentation" = "docs/index.md" },
-  { "API reference" = [
-    { "Overview" = "docs/reference/typescript/overview.md" },
-    { "cli" = "docs/reference/typescript/cli.md" },
-    { "extension" = "docs/reference/typescript/extension.md" },
-    { "index" = "docs/reference/typescript/index.md" },
+  { "Tutorials" = [{ "Write your first prompt spec" = "docs/tutorials/first-prompt-spec.md" }] },
+  { "How-to guides" = [
+    { "Install the package in Pi" = "docs/how-to/install-in-pi.md" },
+    { "Preview a spec offline" = "docs/how-to/preview-offline.md" },
+    { "Customize prompt sections" = "docs/how-to/customize-prompt-sections.md" },
   ] },
-  { "Decisions" = [
+  { "Reference" = [
+    { "Prompt snapshot" = "docs/reference/prompt-snapshot.md" },
+    { "Return contract" = "docs/reference/return-contract.md" },
+    { "Preview CLI" = "docs/reference/cli.md" },
+    { "Glossary" = "GLOSSARY.md" },
+    { "API reference" = [
+      { "Overview" = "docs/reference/typescript/overview.md" },
+      { "cli" = "docs/reference/typescript/cli.md" },
+      { "extension" = "docs/reference/typescript/extension.md" },
+      { "index" = "docs/reference/typescript/index.md" },
+    ] },
+  ] },
+  { "Explanation" = [
+    { "Prompt lifecycle" = "docs/explanation/prompt-lifecycle.md" },
     { "0001 Runtime-fixed prompt at the extension layer" = "docs/adr/0001-runtime-fixed-prompt-at-extension-layer.md" },
   ] },
-  { "Glossary" = "GLOSSARY.md" },
   { "Contributing" = [
-    { "Documentation site" = "docs/zensical.md" },
-    { "Agent implementations" = "docs/agent-notes.md" },
+    { "Development" = "docs/contributing/development.md" },
+    { "Documentation site" = "docs/contributing/zensical.md" },
+    { "Agent implementations" = "docs/contributing/agent-notes.md" },
     { "Agent instructions" = "AGENTS.md" },
   ] },
 ]
@@ -94,19 +106,27 @@ full_output = "llms-full.txt"
 markdown_description = "Documentation for pi-programmatic-prompt, a Pi package that lets a spec module author the session system prompt."
 
 [project.plugins.llmstxt.sections]
-"Overview" = [
-  { "README.md" = "Project summary, behavior, snapshot contract, installation, and preview CLI" },
-  { "docs/index.md" = "Documentation landing page" },
-  { "GLOSSARY.md" = "Canonical domain vocabulary" },
+"Overview" = [{ "README.md" = "Project summary, quick start, and documentation links" }]
+"Tutorials" = [{ "docs/tutorials/*.md" = "Guided lessons for learning the package" }]
+"How-to guides" = [
+  { "docs/how-to/*.md" = "Task-focused guides for installing, previewing, and customizing specs" },
 ]
-"API reference" = [
+"Reference" = [
+  { "docs/reference/prompt-snapshot.md" = "Prompt snapshot fields and validation" },
+  { "docs/reference/return-contract.md" = "Spec return values and error behavior" },
+  { "docs/reference/cli.md" = "Offline preview CLI usage and exit status" },
+  { "GLOSSARY.md" = "Canonical domain vocabulary" },
   { "docs/reference/typescript/*.md" = "TypeScript API reference generated from source docstrings" },
 ]
-"Decisions" = [{ "docs/adr/*.md" = "Architecture decision record" }]
+"Explanation" = [
+  { "docs/explanation/*.md" = "Design and lifecycle explanations" },
+  { "docs/adr/*.md" = "Architecture decision record" },
+]
 "Contributing" = [
   { "AGENTS.md" = "Repository-wide agent instructions" },
-  { "docs/agent-notes.md" = "Agent implementation notes and failure modes" },
-  { "docs/zensical.md" = "Documentation site build" },
+  { "docs/contributing/development.md" = "Development setup, checks, and documentation builds" },
+  { "docs/contributing/agent-notes.md" = "Agent implementation notes and failure modes" },
+  { "docs/contributing/zensical.md" = "Documentation site build" },
 ]
 
 [project.markdown_extensions]
