@@ -7,7 +7,8 @@ core design decision.
 
 ## Tooling
 
-Use Bun 1.5+ for dependencies, scripts, and tests:
+Use Bun 1.5+ ([docs](https://bun.com/llms.txt)) for dependencies, scripts, and
+[tests](https://bun.com/docs/test.md):
 
 ```sh
 bun install
@@ -21,17 +22,21 @@ bun run lint
 - `tsconfig.json` extends both `@tsconfig/bun` and `@tsconfig/strictest`, so
   strict flags such as `noUncheckedIndexedAccess` and
   `exactOptionalPropertyTypes` are on.
-- `bun check` is Bun's native TypeScript typechecker, not Biome or `tsc`; run it
-  through `bun run check`, which passes `-p tsconfig.json`.
-- `bun fmt` and `bun lint` are Bun's native formatter and linter.
+- `bun check` ([docs](https://bun.com/docs/runtime/check.md)) is Bun's native
+  TypeScript typechecker, not Biome or `tsc`; run it through `bun run check`,
+  which passes `-p tsconfig.json`.
+- `bun fmt` ([docs](https://bun.com/docs/format.md)) and `bun lint`
+  ([docs](https://bun.com/docs/lint.md)) are Bun's native formatter and linter.
 - `bun check` fails with TS18003 when the project has no TypeScript inputs; keep
   at least `extension.ts` in the tsconfig include set.
-- prek is the pre-commit runner: `prek install` installs the git hook and is
-  required once in a fresh clone before commits run hooks;
-  `prek run --all-files` runs hooks manually. The hook config includes local Bun
-  hooks (install, typecheck, format check, lint, test) and a system `lychee`
-  link check (`lychee.toml` is offline-only, so `lychee` has no network
-  dependency).
+- `bunfig.toml` ([docs](https://bun.com/docs/runtime/bunfig.md)) configures the
+  formatter, linter, test coverage, and install policy.
+- prek ([docs](https://prek.j178.dev/llms.txt)) is the pre-commit runner:
+  `prek install` installs the git hook and is required once in a fresh clone
+  before commits run hooks; `prek run --all-files` runs hooks manually. The hook
+  config includes local Bun hooks (install, typecheck, format check, lint, test)
+  and a system `lychee` link check (`lychee.toml` is offline-only, so `lychee`
+  has no network dependency).
 - `bun run fmt` writes formatting; prek uses `bun run fmt:check` so hooks do not
   silently rewrite files.
 

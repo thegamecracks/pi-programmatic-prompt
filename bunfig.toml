@@ -1,3 +1,5 @@
+# Docs: https://bun.com/docs/runtime/bunfig.md
+
 [fmt]
 printWidth = 100
 proseWrap = "always"
