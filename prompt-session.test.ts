@@ -65,11 +65,52 @@ describe("prompt snapshot", () => {
     assert.equal(Object.isFrozen(parsed.options.selectedTools), true);
   });
 
+  test("round-trips optional prompt options and nested data", () => {
+    const input = makeInput({
+      options: {
+        ...makeInput().options,
+        customPrompt: "CUSTOM",
+        forceSystemPrompt: "FORCED",
+        model: { id: "model-id", name: "Model", provider: "provider" },
+        contextFiles: [{ path: "/tmp/project/README.md", content: "# Project" }],
+        skills: [
+          {
+            name: "skill",
+            description: "A skill.",
+            filePath: "/tmp/agent/skills/skill/SKILL.md",
+            baseDir: "/tmp/agent/skills/skill",
+            disableModelInvocation: false,
+            sourceInfo: {
+              path: "/tmp/agent/skills/skill/SKILL.md",
+              source: "local",
+              scope: "user",
+              origin: "package",
+            },
+          },
+        ],
+      },
+    });
+
+    const parsed = parsePromptSnapshot(input);
+
+    assert.deepEqual(parsed, createPromptSnapshot(input));
+    assert.equal(Object.isFrozen(parsed.options.model), true);
+    assert.equal(Object.isFrozen(parsed.options.skills[0]), true);
+  });
+
   test("rejects malformed snapshots", () => {
     assert.throws(() => parsePromptSnapshot(null), /snapshot must be an object/);
     assert.throws(
       () => parsePromptSnapshot({ basePrompt: 1, agentDir: "/a", options: {} }),
       /basePrompt must be a string/,
+    );
+    assert.throws(
+      () =>
+        parsePromptSnapshot({
+          ...makeInput(),
+          options: { ...makeInput().options, selectedTools: "read" },
+        }),
+      /selectedTools must be an array/,
     );
     assert.throws(
       () =>
@@ -83,6 +124,30 @@ describe("prompt snapshot", () => {
       () =>
         parsePromptSnapshot({
           ...makeInput(),
+          options: { ...makeInput().options, customPrompt: 1 },
+        }),
+      /customPrompt must be a string/,
+    );
+    assert.throws(
+      () =>
+        parsePromptSnapshot({
+          ...makeInput(),
+          options: { ...makeInput().options, forceSystemPrompt: false },
+        }),
+      /forceSystemPrompt must be a string/,
+    );
+    assert.throws(
+      () =>
+        parsePromptSnapshot({
+          ...makeInput(),
+          options: { ...makeInput().options, model: { id: "model-id", name: "Model" } },
+        }),
+      /options\.model\.provider must be a string/,
+    );
+    assert.throws(
+      () =>
+        parsePromptSnapshot({
+          ...makeInput(),
           options: {
             ...makeInput().options,
             contextFiles: [{ path: "/a", content: "x" }],
@@ -90,6 +155,45 @@ describe("prompt snapshot", () => {
           },
         }),
       /skills\[0\]\.description must be a string/,
+    );
+    assert.throws(
+      () =>
+        parsePromptSnapshot({
+          ...makeInput(),
+          options: {
+            ...makeInput().options,
+            skills: [
+              {
+                name: "skill",
+                description: "A skill.",
+                filePath: "/tmp/SKILL.md",
+                baseDir: "/tmp",
+                disableModelInvocation: "no",
+              },
+            ],
+          },
+        }),
+      /disableModelInvocation must be a boolean/,
+    );
+    assert.throws(
+      () =>
+        parsePromptSnapshot({
+          ...makeInput(),
+          options: {
+            ...makeInput().options,
+            skills: [
+              {
+                name: "skill",
+                description: "A skill.",
+                filePath: "/tmp/SKILL.md",
+                baseDir: "/tmp",
+                disableModelInvocation: false,
+                sourceInfo: { path: "/tmp/SKILL.md", source: "local", scope: "user" },
+              },
+            ],
+          },
+        }),
+      /sourceInfo\.origin must be a string/,
     );
   });
 });
