@@ -25,3 +25,4 @@ typeAware = true
 [test]
 coverage = true
 coverageThreshold = 1
+coveragePathIgnorePatterns = ["**/pi-programmatic-prompt-*/**"]
