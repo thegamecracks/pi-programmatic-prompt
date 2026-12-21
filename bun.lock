@@ -6,6 +6,7 @@
       "name": "pi-programmatic-prompt",
       "devDependencies": {
         "@earendil-works/pi-coding-agent": "^1.10.0",
+        "@socketsecurity/bun-security-scanner": "^1.1.3",
         "@tsconfig/bun": "^1.0.12",
         "@tsconfig/strictest": "^2.0.9",
         "@types/bun": "latest",
@@ -109,6 +110,8 @@
     "@smithy/signature-v4": ["@smithy/signature-v4@5.7.6", "", { "dependencies": { "@smithy/core": "^3.42.0", "@smithy/types": "^4.21.0", "tslib": "^2.6.2" } }, "sha512-pUD4rYByPT0JzealoFbIO5XkyeJxYjrXCjMAdKL16pOKH4aVIY3PnD3RUfWrHv0/NLxQDV4r/uS6RVDdB3sANw=="],
 
     "@smithy/types": ["@smithy/types@4.21.0", "", { "dependencies": { "tslib": "^2.6.2" } }, "sha512-4zXqqxCPZFUQ5ByaqaCrMCiaKo2aJ7df05sVEy+hdWMtDzNXIkPoy8S0ZpgYZSrBAii/3YtLAAkfq92lNeEd0g=="],
+
+    "@socketsecurity/bun-security-scanner": ["@socketsecurity/bun-security-scanner@1.1.3", "", {}, "sha512-etUBYn5rx/ubI2JaAplX/Dr48X4uufcXVxvcVp68DZFne+ROlUQTcEw7pJFgq6UY4PWbChvhWnoNQBnFWwXyEA=="],
 
     "@tsconfig/bun": ["@tsconfig/bun@1.0.12", "", {}, "sha512-/7sosWfGyWpPtJGwQtTcq8piOWZF8Xjy57lx//8MGBdn5a03Q6qcDTcZ9Zo3Qv3Ui764mp1HZiMlL+RYU6WarA=="],
 
