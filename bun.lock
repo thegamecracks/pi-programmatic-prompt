@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "pi-programmatic-prompt",
+      "name": "@thegamecracks/pi-programmatic-prompt",
       "devDependencies": {
         "@earendil-works/pi-coding-agent": "^1.10.0",
         "@socketsecurity/bun-security-scanner": "^1.1.3",
