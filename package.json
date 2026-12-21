@@ -27,5 +27,8 @@
     "@tsconfig/bun": "^1.0.12",
     "@tsconfig/strictest": "^2.0.9",
     "@types/bun": "latest"
+  },
+  "bin": {
+    "programmatic-prompt": "./cli.ts"
   }
 }
