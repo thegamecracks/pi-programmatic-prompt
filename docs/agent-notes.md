@@ -30,7 +30,9 @@ the resolver, extension adapter, test harness, preview CLI, or example specs.
 - `prompt-session.ts` owns the `programmatic-prompt.ts` filename convention: it
   derives the spec path from the first snapshot's `agentDir`, and fallback
   errors include that path. Both the extension adapter and preview CLI pass only
-  a snapshot to `PromptSession`.
+  a snapshot to `PromptSession`. The session also owns the once-per-runtime
+  error delivery: only the first `resolveSessionPrompt` call returns `error`,
+  and an absent `prompt` means pass through Pi's base prompt.
 - Strictest typechecking catches unannotated parameters in example specs too,
   because `examples/*.ts` are included in the root tsconfig; keep examples
   type-correct or exclude them deliberately.

@@ -25,3 +25,8 @@ extension runtime and reused for its remaining turns: the **authored prompt**,
 or the fallback **base prompt** when the spec fails. It is refreshed only when
 Pi's reload or session-replacement lifecycle creates a new extension runtime.
 _Avoid_: cached prompt, final prompt
+
+**Prompt resolution**: The result of resolving a **prompt spec** on the first
+`before_agent_start`: an optional **session prompt** override, absent when the
+extension should pass through the **base prompt**, plus a failure diagnostic
+delivered only on that first resolution.
