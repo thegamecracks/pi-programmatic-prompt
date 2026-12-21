@@ -2,10 +2,7 @@ import type { PromptSnapshot } from "../prompt-session.ts";
 
 // Example prompt spec: drop the docs block, move addendum before rules, and
 // rebuild the available_skills block from the structured snapshot options.
-function takeTag(
-  prompt: string,
-  tag: string,
-): { block: string; prompt: string } {
+function takeTag(prompt: string, tag: string): { block: string; prompt: string } {
   const pattern = new RegExp(`\\n?<${tag}>[\\s\\S]*?<\\/${tag}>`, "g");
   const match = prompt.match(pattern)?.[0] ?? "";
   return { block: match.trim(), prompt: prompt.replace(pattern, "") };

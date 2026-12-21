@@ -1,10 +1,10 @@
+import { afterAll, describe, test } from "bun:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterAll, describe, test } from "bun:test";
 
 const CLI_PATH = join(dirname(fileURLToPath(import.meta.url)), "cli.ts");
 const tempRoots: string[] = [];
@@ -91,9 +91,7 @@ describe("preview CLI", () => {
   });
 
   test("prints the fallback prompt and reports spec errors with a nonzero exit", () => {
-    const fixture = makeFixture(
-      `export default () => { throw new Error("boom"); };`,
-    );
+    const fixture = makeFixture(`export default () => { throw new Error("boom"); };`);
 
     const result = runCli(["preview", fixture.snapshotPath]);
 

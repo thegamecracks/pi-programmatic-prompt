@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+
 import type { NormalizedBuildSystemPromptOptions } from "@earendil-works/pi-coding-agent";
 
 export interface PromptSnapshotInput {
@@ -42,9 +43,7 @@ function deepFreeze<T>(value: T): T {
   return value;
 }
 
-export function createPromptSnapshot(
-  input: PromptSnapshotInput,
-): PromptSnapshot {
+export function createPromptSnapshot(input: PromptSnapshotInput): PromptSnapshot {
   return deepFreeze(structuredClone(input));
 }
 
@@ -53,8 +52,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function expectRecord(value: unknown, label: string): Record<string, unknown> {
-  if (!isRecord(value))
-    throw new Error(`Invalid prompt snapshot: ${label} must be an object.`);
+  if (!isRecord(value)) throw new Error(`Invalid prompt snapshot: ${label} must be an object.`);
   return value;
 }
 
@@ -116,13 +114,11 @@ function validateOptions(value: unknown): NormalizedBuildSystemPromptOptions {
     expectString(model["provider"], "options.model.provider");
   }
 
-  expectArray(options["contextFiles"], "options.contextFiles").forEach(
-    (entry, index) => {
-      const file = expectRecord(entry, `options.contextFiles[${index}]`);
-      expectString(file["path"], `options.contextFiles[${index}].path`);
-      expectString(file["content"], `options.contextFiles[${index}].content`);
-    },
-  );
+  expectArray(options["contextFiles"], "options.contextFiles").forEach((entry, index) => {
+    const file = expectRecord(entry, `options.contextFiles[${index}]`);
+    expectString(file["path"], `options.contextFiles[${index}].path`);
+    expectString(file["content"], `options.contextFiles[${index}].content`);
+  });
 
   expectArray(options["skills"], "options.skills").forEach((entry, index) => {
     const skill = expectRecord(entry, `options.skills[${index}]`);
@@ -135,26 +131,11 @@ function validateOptions(value: unknown): NormalizedBuildSystemPromptOptions {
         `Invalid prompt snapshot: options.skills[${index}].disableModelInvocation must be a boolean.`,
       );
     }
-    const sourceInfo = expectRecord(
-      skill["sourceInfo"],
-      `options.skills[${index}].sourceInfo`,
-    );
-    expectString(
-      sourceInfo["path"],
-      `options.skills[${index}].sourceInfo.path`,
-    );
-    expectString(
-      sourceInfo["source"],
-      `options.skills[${index}].sourceInfo.source`,
-    );
-    expectString(
-      sourceInfo["scope"],
-      `options.skills[${index}].sourceInfo.scope`,
-    );
-    expectString(
-      sourceInfo["origin"],
-      `options.skills[${index}].sourceInfo.origin`,
-    );
+    const sourceInfo = expectRecord(skill["sourceInfo"], `options.skills[${index}].sourceInfo`);
+    expectString(sourceInfo["path"], `options.skills[${index}].sourceInfo.path`);
+    expectString(sourceInfo["source"], `options.skills[${index}].sourceInfo.source`);
+    expectString(sourceInfo["scope"], `options.skills[${index}].sourceInfo.scope`);
+    expectString(sourceInfo["origin"], `options.skills[${index}].sourceInfo.origin`);
   });
 
   return options as unknown as NormalizedBuildSystemPromptOptions;
@@ -182,10 +163,7 @@ async function importSpec(specPath: string): Promise<unknown> {
   return await import(url.href);
 }
 
-async function resolveOnce(
-  specPath: string,
-  snapshot: PromptSnapshot,
-): Promise<PromptResolution> {
+async function resolveOnce(specPath: string, snapshot: PromptSnapshot): Promise<PromptResolution> {
   if (!existsSync(specPath)) {
     return { prompt: snapshot.basePrompt, source: "base" };
   }
@@ -193,9 +171,7 @@ async function resolveOnce(
   try {
     const imported = await importSpec(specPath);
     if (!isRecord(imported) || typeof imported["default"] !== "function") {
-      throw new Error(
-        `Prompt spec ${specPath} must default-export a function.`,
-      );
+      throw new Error(`Prompt spec ${specPath} must default-export a function.`);
     }
 
     const spec = imported["default"] as (input: PromptSnapshot) => unknown;
@@ -218,9 +194,7 @@ async function resolveOnce(
   }
 }
 
-export function createPromptSession(
-  options: CreatePromptSessionOptions,
-): PromptSession {
+export function createPromptSession(options: CreatePromptSessionOptions): PromptSession {
   const { specPath } = options;
   let cached: Promise<PromptResolution> | undefined;
 

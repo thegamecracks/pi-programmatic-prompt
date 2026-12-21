@@ -93,8 +93,7 @@ async function main(): Promise<void> {
 
 const isEntrypoint =
   process.argv[1] !== undefined &&
-  resolve(process.argv[1]) ===
-    resolve(dirname(fileURLToPath(import.meta.url)), "cli.ts");
+  resolve(process.argv[1]) === resolve(dirname(fileURLToPath(import.meta.url)), "cli.ts");
 
 if (isEntrypoint) {
   await main();

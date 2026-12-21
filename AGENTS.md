@@ -1,6 +1,9 @@
 # pi-programmatic-prompt
 
-Pi package whose extension lets `<agent-dir>/programmatic-prompt.ts` author the session's system prompt. See `README.md` for usage, `GLOSSARY.md` for domain terms, and `docs/adr/0001-runtime-fixed-prompt-at-extension-layer.md` for the core design decision.
+Pi package whose extension lets `<agent-dir>/programmatic-prompt.ts` author the
+session's system prompt. See `README.md` for usage, `GLOSSARY.md` for domain
+terms, and `docs/adr/0001-runtime-fixed-prompt-at-extension-layer.md` for the
+core design decision.
 
 ## Tooling
 
@@ -15,15 +18,32 @@ bun run fmt:check
 bun run lint
 ```
 
-- `tsconfig.json` extends both `@tsconfig/bun` and `@tsconfig/strictest`, so strict flags such as `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes` are on.
-- `bun check` is Bun's native TypeScript typechecker, not Biome or `tsc`; run it through `bun run check`, which passes `-p tsconfig.json`.
+- `tsconfig.json` extends both `@tsconfig/bun` and `@tsconfig/strictest`, so
+  strict flags such as `noUncheckedIndexedAccess` and
+  `exactOptionalPropertyTypes` are on.
+- `bun check` is Bun's native TypeScript typechecker, not Biome or `tsc`; run it
+  through `bun run check`, which passes `-p tsconfig.json`.
 - `bun fmt` and `bun lint` are Bun's native formatter and linter.
-- `bun check` fails with TS18003 when the project has no TypeScript inputs; keep at least `extension.ts` in the tsconfig include set.
-- prek is the pre-commit runner: `prek install` installs the git hook and is required once in a fresh clone before commits run hooks; `prek run --all-files` runs hooks manually. The hook config includes local Bun hooks (install, typecheck, format check, lint, test) and a system `lychee` link check (`lychee.toml` is offline-only, so `lychee` has no network dependency).
-- `bun run fmt` writes formatting; prek uses `bun run fmt:check` so hooks do not silently rewrite files.
+- `bun check` fails with TS18003 when the project has no TypeScript inputs; keep
+  at least `extension.ts` in the tsconfig include set.
+- prek is the pre-commit runner: `prek install` installs the git hook and is
+  required once in a fresh clone before commits run hooks;
+  `prek run --all-files` runs hooks manually. The hook config includes local Bun
+  hooks (install, typecheck, format check, lint, test) and a system `lychee`
+  link check (`lychee.toml` is offline-only, so `lychee` has no network
+  dependency).
+- `bun run fmt` writes formatting; prek uses `bun run fmt:check` so hooks do not
+  silently rewrite files.
 
 ## References
 
-- **When changing extension hooks, prompt projection, or session lifecycle**: read Pi's host extension docs at `node_modules/@earendil-works/pi-coding-agent/docs/extensions.md`, hook chaining in `dist/core/extensions/runner.js`, and prompt rendering in `dist/core/system-prompt.js`.
-- **When building or debugging live prompt capture**: see `../pi-read-system-prompt/read-system-prompt.ts` for the network-free session/capture harness pattern.
-- **When editing the resolver, extension adapter, test harness, preview CLI, or examples**: read `docs/agent-notes.md` for failure modes and harness details.
+- **When changing extension hooks, prompt projection, or session lifecycle**:
+  read Pi's host extension docs at
+  `node_modules/@earendil-works/pi-coding-agent/docs/extensions.md`, hook
+  chaining in `dist/core/extensions/runner.js`, and prompt rendering in
+  `dist/core/system-prompt.js`.
+- **When building or debugging live prompt capture**: see
+  `../pi-read-system-prompt/read-system-prompt.ts` for the network-free
+  session/capture harness pattern.
+- **When editing the resolver, extension adapter, test harness, preview CLI, or
+  examples**: read `docs/agent-notes.md` for failure modes and harness details.

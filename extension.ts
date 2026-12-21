@@ -1,8 +1,6 @@
 import { join } from "node:path";
-import {
-  getAgentDir,
-  type ExtensionAPI,
-} from "@earendil-works/pi-coding-agent";
+
+import { type ExtensionAPI, getAgentDir } from "@earendil-works/pi-coding-agent";
 
 import { createPromptSession, createPromptSnapshot } from "./prompt-session.ts";
 

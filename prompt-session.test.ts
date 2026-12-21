@@ -1,8 +1,8 @@
+import { afterAll, describe, test } from "bun:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterAll, describe, test } from "bun:test";
 
 import {
   createPromptSession,
@@ -18,9 +18,7 @@ afterAll(() => {
   for (const root of tempRoots) rmSync(root, { recursive: true, force: true });
 });
 
-function makeInput(
-  overrides: Partial<PromptSnapshotInput> = {},
-): PromptSnapshotInput {
+function makeInput(overrides: Partial<PromptSnapshotInput> = {}): PromptSnapshotInput {
   return {
     basePrompt: "BASE PROMPT",
     agentDir: "/tmp/agent",
@@ -40,9 +38,7 @@ function makeInput(
   };
 }
 
-function makeSnapshot(
-  overrides: Partial<PromptSnapshotInput> = {},
-): PromptSnapshot {
+function makeSnapshot(overrides: Partial<PromptSnapshotInput> = {}): PromptSnapshot {
   return createPromptSnapshot(makeInput(overrides));
 }
 
@@ -70,10 +66,7 @@ describe("prompt snapshot", () => {
   });
 
   test("rejects malformed snapshots", () => {
-    assert.throws(
-      () => parsePromptSnapshot(null),
-      /snapshot must be an object/,
-    );
+    assert.throws(() => parsePromptSnapshot(null), /snapshot must be an object/);
     assert.throws(
       () => parsePromptSnapshot({ basePrompt: 1, agentDir: "/a", options: {} }),
       /basePrompt must be a string/,
@@ -157,10 +150,7 @@ describe("createPromptSession", () => {
     const noDefaultResolution = await noDefault.resolve(makeSnapshot());
     assert.equal(noDefaultResolution.prompt, "BASE PROMPT");
     assert.equal(noDefaultResolution.source, "fallback");
-    assert.match(
-      noDefaultResolution.error?.message ?? "",
-      /default-export a function/,
-    );
+    assert.match(noDefaultResolution.error?.message ?? "", /default-export a function/);
 
     const nonString = createPromptSession({
       specPath: writeSpec(dir, `export default () => 42;`),
@@ -170,10 +160,7 @@ describe("createPromptSession", () => {
     assert.match(nonStringResolution.error?.message ?? "", /received number/);
 
     const throwing = createPromptSession({
-      specPath: writeSpec(
-        dir,
-        `export default () => { throw new Error("boom"); };`,
-      ),
+      specPath: writeSpec(dir, `export default () => { throw new Error("boom"); };`),
     });
     const throwingResolution = await throwing.resolve(makeSnapshot());
     assert.equal(throwingResolution.source, "fallback");
@@ -201,10 +188,7 @@ describe("createPromptSession", () => {
 
   test("resolves once per session and re-evaluates in a fresh session", async () => {
     const dir = makeTempDir();
-    const specPath = writeSpec(
-      dir,
-      `export default (snapshot) => "FIRST:" + snapshot.basePrompt;`,
-    );
+    const specPath = writeSpec(dir, `export default (snapshot) => "FIRST:" + snapshot.basePrompt;`);
     const session = createPromptSession({ specPath });
 
     const first = await session.resolve(makeSnapshot({ basePrompt: "A" }));

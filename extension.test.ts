@@ -1,19 +1,20 @@
+import { afterAll, describe, test } from "bun:test";
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { afterAll, describe, test } from "bun:test";
+
 import {
+  type AgentSession,
   createAgentSession,
   DefaultResourceLoader,
+  type ExtensionAPI,
+  type ExtensionUIContext,
   ModelRuntime,
   resolveCliModel,
   SessionManager,
   SettingsManager,
-  type AgentSession,
-  type ExtensionAPI,
-  type ExtensionUIContext,
 } from "@earendil-works/pi-coding-agent";
 
 import extension from "./extension.ts";
@@ -118,9 +119,7 @@ async function openHarness(
     cwd: fixture.cwd,
     agentDir: fixture.agentDir,
     settingsManager,
-    extensionFactories: [
-      { name: "capture", builtin: true, replaceable: true, factory: capture },
-    ],
+    extensionFactories: [{ name: "capture", builtin: true, replaceable: true, factory: capture }],
     disabledBuiltinExtensions: ["mcp"],
     noSkills: true,
     noContextFiles: true,
@@ -216,9 +215,7 @@ describe("programmatic prompt extension", () => {
   });
 
   test("freezes fallback on error, notifies once, and recovers after /reload", async () => {
-    const fixture = makeFixture(
-      `export default () => { throw new Error("boom"); };`,
-    );
+    const fixture = makeFixture(`export default () => { throw new Error("boom"); };`);
     const harness = await openHarness(fixture);
     try {
       const first = await harness.sendPrompt("first");
