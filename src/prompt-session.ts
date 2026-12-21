@@ -20,6 +20,9 @@ export interface PromptSession {
    * Fix the session prompt from the first snapshot and return it on every later call; later
    * snapshots are ignored. A spec error is returned only on the first call, while later calls
    * return the fixed fallback prompt without the error.
+   *
+   * @param snapshot Prompt snapshot to resolve on the first call; ignored on later calls.
+   * @returns The fixed prompt resolution for this extension runtime.
    */
   resolveSessionPrompt(snapshot: PromptSnapshot): Promise<PromptResolution>;
 }
@@ -27,7 +30,12 @@ export interface PromptSession {
 /** Prompt spec filename resolved within the snapshot's `agentDir`. */
 const PROMPT_SPEC_FILENAME = "programmatic-prompt.ts";
 
-/** Build the conventional path to the prompt spec inside `agentDir`. */
+/**
+ * Build the conventional path to the prompt spec inside `agentDir`.
+ *
+ * @param agentDir Pi agent config directory containing `programmatic-prompt.ts`.
+ * @returns Absolute or joined path to `<agentDir>/programmatic-prompt.ts`.
+ */
 function specPathFor(agentDir: string): string {
   return join(agentDir, PROMPT_SPEC_FILENAME);
 }
@@ -35,17 +43,33 @@ function specPathFor(agentDir: string): string {
 /** Monotonic cache-busting suffix for dynamic spec imports. */
 let importSequence = 0;
 
-/** Normalize any thrown value into an `Error`. */
+/**
+ * Normalize any thrown value into an `Error`.
+ *
+ * @param value Thrown value or result to coerce.
+ * @returns The original `Error` or a new `Error` wrapping its string form.
+ */
 function toError(value: unknown): Error {
   return value instanceof Error ? value : new Error(String(value));
 }
 
-/** Narrow `value` to a non-null, non-array object record. */
+/**
+ * Narrow `value` to a non-null, non-array object record.
+ *
+ * @param value Value to inspect.
+ * @returns True when `value` is a plain object record.
+ */
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/** Prefix a spec failure with its path unless the message already names it. */
+/**
+ * Prefix a spec failure with its path unless the message already names it.
+ *
+ * @param error Thrown value describing the spec failure.
+ * @param specPath Path to the spec file that failed.
+ * @returns An `Error` whose message includes `specPath`.
+ */
 function withSpecLocation(error: unknown, specPath: string): Error {
   const normalized = toError(error);
   if (normalized.message.includes(specPath)) return normalized;
@@ -54,7 +78,12 @@ function withSpecLocation(error: unknown, specPath: string): Error {
   });
 }
 
-/** Import a spec with a unique query string so every call re-evaluates it. */
+/**
+ * Import a spec with a unique query string so every call re-evaluates it.
+ *
+ * @param specPath Path to the prompt spec module to import.
+ * @returns The imported module namespace.
+ */
 async function importSpec(specPath: string): Promise<unknown> {
   const url = new URL(pathToFileURL(specPath).href);
   // Bun caches dynamic imports by URL. A unique query string ensures each
@@ -65,9 +94,13 @@ async function importSpec(specPath: string): Promise<unknown> {
 }
 
 /**
- * A missing spec is inert (`{}`). A string return becomes the prompt, and `undefined` or `null`
- * passes through. Invalid exports or returns, or a thrown error, fall back to `snapshot.basePrompt`
- * with an error.
+ * Resolve a prompt spec once. A missing spec is inert (`{}`). A string return becomes the prompt,
+ * and `undefined` or `null` passes through. Invalid exports or returns, or a thrown error, fall
+ * back to `snapshot.basePrompt` with an error.
+ *
+ * @param specPath Path to the prompt spec module to evaluate.
+ * @param snapshot Frozen prompt snapshot passed to the spec.
+ * @returns The prompt resolution, including a fallback error when spec evaluation fails.
  */
 async function resolveOnce(specPath: string, snapshot: PromptSnapshot): Promise<PromptResolution> {
   if (!existsSync(specPath)) {
@@ -102,6 +135,8 @@ async function resolveOnce(specPath: string, snapshot: PromptSnapshot): Promise<
 /**
  * Create a session whose first `resolveSessionPrompt` call fixes the prompt for its runtime. Later
  * calls ignore their snapshots and return the cached resolution without repeating the error.
+ *
+ * @returns A new prompt session with its own runtime cache and error delivery state.
  */
 export function createPromptSession(): PromptSession {
   let cached: Promise<PromptResolution> | undefined;

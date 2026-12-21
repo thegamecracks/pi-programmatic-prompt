@@ -23,7 +23,8 @@ bun run lint
 `bun fmt` and `bun lint` are Bun's native formatter and linter. `bun lint` loads
 `eslint-plugin-jsdoc` from `bunfig.toml` and requires JSDoc on modules,
 declarations, interfaces and their fields, and top-level constants in source and
-examples; tests are exempt.
+examples, including `@param`, `@returns`, and `@throws` tags where TypeDoc
+records them; tests are exempt.
 
 Use `bun run fmt:check` in hooks and CI so formatting gets verified without
 rewriting files.

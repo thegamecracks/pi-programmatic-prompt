@@ -19,7 +19,8 @@ and docs builds with the commands in
   `src/extension.ts` in the tsconfig include set.
 - `bun lint` loads `eslint-plugin-jsdoc` from `bunfig.toml` to require JSDoc on
   modules, declarations, interfaces/types, interface fields, and top-level
-  constants in source and examples; tests are exempt.
+  constants in source and examples, including `@param`, `@returns`, and
+  `@throws` tags where TypeDoc records them; tests are exempt.
 - `bunfig.toml` ([docs](https://bun.com/docs/runtime/bunfig.md)) configures the
   formatter, linter, test coverage, and install policy.
 - **Editing docs or API docstrings**: see

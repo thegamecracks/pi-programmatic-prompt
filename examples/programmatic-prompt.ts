@@ -4,6 +4,10 @@ import type { PromptSnapshot } from "../src/index.ts";
 /**
  * Remove the first `<tag>...</tag>` block from `prompt`, returning the trimmed block and remaining
  * prompt. When the tag is absent, the block is empty and the prompt is unchanged.
+ *
+ * @param prompt Prompt text to search.
+ * @param tag Tag name without angle brackets.
+ * @returns The trimmed tag block and the prompt with that block removed.
  */
 function takeTag(prompt: string, tag: string): { block: string; prompt: string } {
   const pattern = new RegExp(`\\n?<${tag}>[\\s\\S]*?<\\/${tag}>`, "g");
@@ -14,6 +18,9 @@ function takeTag(prompt: string, tag: string): { block: string; prompt: string }
 /**
  * Drop the docs block, move addendum before rules, and rebuild the available_skills block from
  * `snapshot.options.skills`.
+ *
+ * @param snapshot Prompt snapshot with the base prompt and structured options.
+ * @returns The rewritten system prompt.
  */
 export default function (snapshot: PromptSnapshot): string {
   let prompt = snapshot.basePrompt;

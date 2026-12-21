@@ -56,7 +56,12 @@ const SOURCE_SCOPES: readonly SourceInfo["scope"][] = ["user", "project", "tempo
 /** Accepted values of `SourceInfo.origin`. */
 const SOURCE_ORIGINS: readonly SourceInfo["origin"][] = ["package", "top-level"];
 
-/** Recursively freezes `value` and every reachable object child, returning the same value. */
+/**
+ * Recursively freeze `value` and every reachable object child.
+ *
+ * @param value Value to freeze in place.
+ * @returns The same `value` after freezing.
+ */
 function deepFreeze<T>(value: T): T {
   if (value !== null && typeof value === "object" && !Object.isFrozen(value)) {
     Object.freeze(value);
@@ -70,23 +75,45 @@ function deepFreeze<T>(value: T): T {
 /**
  * Clone a trusted runtime snapshot and deep-freeze the copy so specs cannot mutate shared state.
  * `parsePromptSnapshot()` is the strict validation seam for external fixtures.
+ *
+ * @param input Trusted runtime snapshot to clone and freeze.
+ * @returns A deep-frozen copy of `input`.
  */
 export function createPromptSnapshot(input: PromptSnapshot): PromptSnapshot {
   return deepFreeze(structuredClone(input));
 }
 
-/** Narrow `value` to a non-null, non-array object record. */
+/**
+ * Narrow `value` to a non-null, non-array object record.
+ *
+ * @param value Value to inspect.
+ * @returns True when `value` is a plain object record.
+ */
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/** Throw unless `value` is a plain record, then return it narrowed. */
+/**
+ * Validate that `value` is a plain record.
+ *
+ * @param value Value to validate.
+ * @param label Field path used in the error message.
+ * @returns `value` narrowed to a record.
+ * @throws Error when `value` is not a plain object record.
+ */
 function expectRecord(value: unknown, label: string): Record<string, unknown> {
   if (!isRecord(value)) throw new Error(`Invalid prompt snapshot: ${label} must be an object.`);
   return value;
 }
 
-/** Throw when `record` has a property outside `allowed`. */
+/**
+ * Reject properties outside the allowed key set.
+ *
+ * @param record Record whose keys are checked.
+ * @param allowed Permitted property names.
+ * @param label Field path used in the error message.
+ * @throws Error when `record` has a property outside `allowed`.
+ */
 function expectKnownKeys(
   record: Record<string, unknown>,
   allowed: readonly string[],
@@ -99,7 +126,14 @@ function expectKnownKeys(
   }
 }
 
-/** Validate that `value` is a string and return it. */
+/**
+ * Validate that `value` is a string.
+ *
+ * @param value Value to validate.
+ * @param label Field path used in the error message.
+ * @returns `value` as a string.
+ * @throws Error when `value` is not a string.
+ */
 function expectString(value: unknown, label: string): string {
   if (typeof value !== "string") {
     throw new Error(`Invalid prompt snapshot: ${label} must be a string.`);
@@ -107,12 +141,25 @@ function expectString(value: unknown, label: string): string {
   return value;
 }
 
-/** Validate an optional string, returning `undefined` when absent. */
+/**
+ * Validate an optional string.
+ *
+ * @param value Value to validate, or `undefined` when absent.
+ * @param label Field path used in the error message.
+ * @returns The string value, or `undefined` when `value` is `undefined`.
+ */
 function expectOptionalString(value: unknown, label: string): string | undefined {
   return value === undefined ? undefined : expectString(value, label);
 }
 
-/** Validate that `value` is a boolean and return it. */
+/**
+ * Validate that `value` is a boolean.
+ *
+ * @param value Value to validate.
+ * @param label Field path used in the error message.
+ * @returns `value` as a boolean.
+ * @throws Error when `value` is not a boolean.
+ */
 function expectBoolean(value: unknown, label: string): boolean {
   if (typeof value !== "boolean") {
     throw new Error(`Invalid prompt snapshot: ${label} must be a boolean.`);
@@ -120,7 +167,15 @@ function expectBoolean(value: unknown, label: string): boolean {
   return value;
 }
 
-/** Validate that `value` is one of `allowed` and return the matching entry. */
+/**
+ * Validate that `value` is one of `allowed`.
+ *
+ * @param value Value to validate.
+ * @param allowed Permitted string values.
+ * @param label Field path used in the error message.
+ * @returns The matching entry from `allowed`.
+ * @throws Error when `value` is not a string or not in `allowed`.
+ */
 function expectEnum<T extends string>(value: unknown, allowed: readonly T[], label: string): T {
   if (typeof value !== "string") {
     throw new Error(`Invalid prompt snapshot: ${label} must be a string.`);
@@ -132,7 +187,14 @@ function expectEnum<T extends string>(value: unknown, allowed: readonly T[], lab
   return match;
 }
 
-/** Validate that `value` is an array and return it. */
+/**
+ * Validate that `value` is an array.
+ *
+ * @param value Value to validate.
+ * @param label Field path used in the error message.
+ * @returns `value` as an array.
+ * @throws Error when `value` is not an array.
+ */
 function expectArray(value: unknown, label: string): unknown[] {
   if (!Array.isArray(value)) {
     throw new Error(`Invalid prompt snapshot: ${label} must be an array.`);
@@ -140,12 +202,25 @@ function expectArray(value: unknown, label: string): unknown[] {
   return value;
 }
 
-/** Validate an array where every entry is a string, reporting the first bad index. */
+/**
+ * Validate an array whose entries are all strings.
+ *
+ * @param value Value to validate.
+ * @param label Field path used in error messages.
+ * @returns A new array of validated strings.
+ * @throws Error when `value` is not an array of strings.
+ */
 function expectStringArray(value: unknown, label: string): string[] {
   return expectArray(value, label).map((entry, index) => expectString(entry, `${label}[${index}]`));
 }
 
-/** Validate a record whose properties are all strings, returning a fresh copy. */
+/**
+ * Validate a record whose properties are all strings.
+ *
+ * @param value Value to validate.
+ * @param label Field path used in error messages.
+ * @returns A fresh record of validated strings.
+ */
 function expectStringRecord(value: unknown, label: string): Record<string, string> {
   const record = expectRecord(value, label);
   const result: Record<string, string> = {};
@@ -155,7 +230,13 @@ function expectStringRecord(value: unknown, label: string): Record<string, strin
   return result;
 }
 
-/** Validate a record of string arrays, returning a fresh copy. */
+/**
+ * Validate a record whose properties are all string arrays.
+ *
+ * @param value Value to validate.
+ * @param label Field path used in error messages.
+ * @returns A fresh record of validated string arrays.
+ */
 function expectStringArrayRecord(value: unknown, label: string): Record<string, string[]> {
   const record = expectRecord(value, label);
   const result: Record<string, string[]> = {};
@@ -165,7 +246,12 @@ function expectStringArrayRecord(value: unknown, label: string): Record<string, 
   return result;
 }
 
-/** Strictly validate the optional `options.model` shape. */
+/**
+ * Strictly validate the optional `options.model` shape.
+ *
+ * @param value Raw model value from the snapshot.
+ * @returns A validated model identity object.
+ */
 function validateModel(value: unknown): NonNullable<NormalizedBuildSystemPromptOptions["model"]> {
   const model = expectRecord(value, "options.model");
   expectKnownKeys(model, MODEL_KEYS, "options.model");
@@ -176,7 +262,13 @@ function validateModel(value: unknown): NonNullable<NormalizedBuildSystemPromptO
   };
 }
 
-/** Strictly validate skill source metadata, including enum fields and optional paths. */
+/**
+ * Strictly validate skill source metadata, including enum fields and optional paths.
+ *
+ * @param value Raw source info value from the snapshot.
+ * @param label Field path used in error messages.
+ * @returns A validated `SourceInfo` object.
+ */
 function validateSourceInfo(value: unknown, label: string): SourceInfo {
   const sourceInfo = expectRecord(value, label);
   expectKnownKeys(sourceInfo, SOURCE_INFO_KEYS, label);
@@ -192,7 +284,13 @@ function validateSourceInfo(value: unknown, label: string): SourceInfo {
   };
 }
 
-/** Strictly validate an entry of `options.skills`. */
+/**
+ * Strictly validate an entry of `options.skills`.
+ *
+ * @param value Raw skill entry from the snapshot.
+ * @param label Field path used in error messages.
+ * @returns A validated `Skill` object.
+ */
 function validateSkill(value: unknown, label: string): Skill {
   const skill = expectRecord(value, label);
   expectKnownKeys(skill, SKILL_KEYS, label);
@@ -209,7 +307,13 @@ function validateSkill(value: unknown, label: string): Skill {
   };
 }
 
-/** Strictly validate an entry of `options.contextFiles`. */
+/**
+ * Strictly validate an entry of `options.contextFiles`.
+ *
+ * @param value Raw context file entry from the snapshot.
+ * @param label Field path used in error messages.
+ * @returns A validated context file with `path` and `content`.
+ */
 function validateContextFile(value: unknown, label: string): { path: string; content: string } {
   const file = expectRecord(value, label);
   expectKnownKeys(file, CONTEXT_FILE_KEYS, label);
@@ -219,7 +323,12 @@ function validateContextFile(value: unknown, label: string): { path: string; con
   };
 }
 
-/** Strictly validate and reconstruct the normalized prompt options object. */
+/**
+ * Strictly validate and reconstruct the normalized prompt options object.
+ *
+ * @param value Raw `options` object from the snapshot.
+ * @returns A validated `NormalizedBuildSystemPromptOptions` object.
+ */
 function validateOptions(value: unknown): NormalizedBuildSystemPromptOptions {
   const options = expectRecord(value, "options");
   expectKnownKeys(options, OPTION_KEYS, "options");
@@ -254,6 +363,10 @@ function validateOptions(value: unknown): NormalizedBuildSystemPromptOptions {
 /**
  * Strict validation seam for saved preview fixtures. Checks the required shape and enum values,
  * rejects unknown properties on structured objects, and returns a frozen snapshot.
+ *
+ * @param value Parsed JSON value to validate as a prompt snapshot.
+ * @returns A deep-frozen validated prompt snapshot.
+ * @throws Error when `value` does not match the prompt snapshot contract.
  */
 export function parsePromptSnapshot(value: unknown): PromptSnapshot {
   const snapshot = expectRecord(value, "snapshot");

@@ -28,8 +28,11 @@ export interface CliOptions {
 }
 
 /**
- * Parse CLI arguments, accepting only `preview <snapshot.json>` plus `-h`/`--help`. Invalid
- * arguments throw an `Error` with a user-facing message.
+ * Parse CLI arguments, accepting only `preview <snapshot.json>` plus `-h`/`--help`.
+ *
+ * @param argv Arguments after the executable path.
+ * @returns The parsed command-line options.
+ * @throws Error with a user-facing message when an argument is invalid.
  */
 export function parseCliArgs(argv: string[]): CliOptions {
   let help = false;
@@ -65,7 +68,12 @@ export function parseCliArgs(argv: string[]): CliOptions {
   return { snapshotPath: resolve(positional[1] ?? ""), help: false };
 }
 
-/** Append a newline when `text` does not already end with one. */
+/**
+ * Append a newline when `text` does not already end with one.
+ *
+ * @param text Prompt text to terminate.
+ * @returns `text` ending with a single newline.
+ */
 function ensureTrailingNewline(text: string): string {
   return text.endsWith("\n") ? text : `${text}\n`;
 }

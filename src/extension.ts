@@ -7,6 +7,8 @@ import { createPromptSnapshot } from "./prompt-snapshot.ts";
 /**
  * Pi extension factory. On each `before_agent_start`, snapshots the chained prompt and asks a
  * per-runtime session for the fixed session prompt, notifying once on spec failure.
+ *
+ * @param pi Pi extension API used to register the `before_agent_start` handler.
  */
 export default function programmaticPromptExtension(pi: ExtensionAPI): void {
   const agentDir = getAgentDir();
