@@ -20,8 +20,8 @@ Install the package from npm:
 pi install npm:@thegamecracks/pi-programmatic-prompt@1.0.0
 ```
 
-Create `<agent-dir>/programmatic-prompt.ts` with the spec above, then run
-`/reload` in Pi. Send a message and the reply follows the new instruction.
+Write `<agent-dir>/programmatic-prompt.ts` with the spec above, then run
+`/reload` in Pi. Send a message and the reply will follow the new instruction.
 
 To preview a spec without starting Pi, run it against a saved snapshot fixture:
 

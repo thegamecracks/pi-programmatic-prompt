@@ -19,16 +19,16 @@ bun src/cli.ts preview examples/snapshot.json
 
 **`preview`**: Required command. No other command is accepted.
 
-**`<snapshot.json>`**: Path to a snapshot fixture. The CLI resolves it against
-the current working directory. It must contain one positional argument.
+**`<snapshot.json>`**: Path to a snapshot fixture, resolved against the current
+working directory. The CLI accepts one positional argument.
 
 **`-h`, `--help`**: Print usage to stdout and exit 0. Help takes precedence over
 other arguments.
 
-Unknown options, missing commands, unknown commands, missing snapshot paths, and
-extra positional arguments print an error and usage to stderr and exit 1.
+Unknown options, missing or unknown commands, a missing snapshot path, and extra
+positional arguments print an error and usage to stderr and exit 1.
 
-## Behavior
+## Behaviour
 
 1. Read and parse the fixture as JSON.
 2. Validate it with `parsePromptSnapshot()`, which rejects unknown properties
@@ -51,5 +51,5 @@ It does not start Pi or access the network.
 | Invalid arguments                              | Empty                | Error and usage | 1         |
 | Invalid fixture or unreadable file             | Empty                | Error message   | 1         |
 
-Spec errors still print the fallback prompt to stdout so you can inspect what Pi
+Spec errors still print the fallback prompt to stdout so you can see what Pi
 would use.

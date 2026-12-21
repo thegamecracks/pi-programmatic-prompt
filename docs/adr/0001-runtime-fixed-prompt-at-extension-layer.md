@@ -2,14 +2,14 @@
 
 `programmatic-prompt.ts` authors the full system prompt through
 `before_agent_start` as a pure function of a frozen plain-data **prompt
-snapshot** and returns a string. The result — including the **base prompt**
-fallback on error — is cached for the lifetime of one extension runtime and
+snapshot** and returns a string. The result, including the **base prompt**
+fallback on error, is cached for the lifetime of one extension runtime and
 refreshed only when Pi's native `/reload`, new, resume, or fork lifecycle
 reconstructs extensions and resources, rather than by a custom reload command or
 per-turn re-evaluation. This keeps the provider's leading system prompt
 byte-stable across turns for prefix caching while matching how Pi already
-reloads context files and extensions; returning a full prompt at the extension
-layer was preferred over provider-payload rewriting, which would diverge from
+reloads context files and extensions. Returning a full prompt at the extension
+layer beats rewriting the provider payload, which would diverge from
 `ctx.getSystemPrompt()` and require a second surface to maintain.
 
 ## Considered Options

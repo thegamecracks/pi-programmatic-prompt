@@ -11,20 +11,20 @@ From the repository root, run:
 bun src/cli.ts preview examples/snapshot.json
 ```
 
-The CLI reads the fixture, validates it, resolves the spec at
+The CLI reads and validates the fixture, resolves the spec at
 `<snapshot.agentDir>/programmatic-prompt.ts`, and prints the resulting prompt to
 stdout.
 
 ## Preview your own spec
 
 Save a snapshot fixture whose `agentDir` points at the directory containing your
-`programmatic-prompt.ts`. The `agentDir` value must be a path the CLI can use as
-given, so prefer an absolute path over `~` or a relative path.
+`programmatic-prompt.ts`. The CLI uses `agentDir` as given, so prefer an
+absolute path over `~` or a relative path.
 
-You can start from `examples/snapshot.json` and change `agentDir` to your agent
-directory. Keep `basePrompt` and `options` if you want to test against that
-fixture's prompt; replace them with a captured snapshot if you need your real
-session shape.
+Start from `examples/snapshot.json` and change `agentDir` to your agent
+directory. Keep `basePrompt` and `options` to test against that fixture's
+prompt, or replace them with a captured snapshot if you need your real session
+shape.
 
 Then run:
 
@@ -44,6 +44,6 @@ bun src/cli.ts preview examples/snapshot.json >prompt.txt
 Fix the spec and run the command again. Validation errors from a malformed
 fixture print only to stderr and also exit nonzero.
 
-For the complete argument and exit behavior, see the
+For the full argument and exit behaviour, see the
 [preview CLI reference](../reference/cli.md). For the fields in a fixture, see
 the [prompt snapshot reference](../reference/prompt-snapshot.md).

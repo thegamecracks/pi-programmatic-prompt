@@ -13,8 +13,8 @@ which demonstrates three changes against the example fixture:
 - moves `<addendum>` before `<rules>`;
 - rebuilds `<available_skills>` from `snapshot.options.skills`.
 
-Copy that file to `<agent-dir>/programmatic-prompt.ts` and adjust it, or use its
-`takeTag()` helper in your own spec.
+Copy that file to `<agent-dir>/programmatic-prompt.ts` and adjust it, or borrow
+its `takeTag()` helper for your own spec.
 
 ## Remove or reorder a tag block
 
@@ -37,8 +37,8 @@ order you want.
 
 ## Rebuild a section from structured options
 
-Use values under `snapshot.options` instead of parsing text when Pi already
-provides structured data. For example, build `<available_skills>` from the skill
+When Pi already provides structured data, read it from `snapshot.options`
+instead of parsing text. For example, build `<available_skills>` from the skill
 list:
 
 ```ts
@@ -55,8 +55,8 @@ Omit the block when the resulting string is empty so no empty tag remains.
 ## Check the result before reloading
 
 Save a snapshot fixture that points at your agent directory and run the
-[offline preview](preview-offline.md). Inspect the printed prompt for accidental
-blank regions or leftover tags, then run `/reload` in Pi.
+[offline preview](preview-offline.md). Check the printed prompt for stray blank
+regions or leftover tags, then run `/reload` in Pi.
 
 For the options available to a spec, see the
 [prompt snapshot reference](../reference/prompt-snapshot.md).

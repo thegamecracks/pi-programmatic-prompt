@@ -1,12 +1,12 @@
 # Write your first prompt spec
 
-In this tutorial, we will install `@thegamecracks/pi-programmatic-prompt` in Pi,
-author a prompt spec that appends an instruction to Pi's base prompt, reload it
-in a session, and preview the spec offline.
+You'll install `@thegamecracks/pi-programmatic-prompt` in Pi, write a prompt
+spec that appends an instruction to Pi's base prompt, reload it in a session,
+and preview the spec offline.
 
-You need Pi installed. You also need this repository checked out locally for the
-offline preview later. We will assume your Pi agent directory is the default
-`~/.pi/agent`; if you set `PI_CODING_AGENT_DIR`, use that directory instead.
+You need Pi installed, plus this repository checked out locally for the offline
+preview later. The steps assume your Pi agent directory is `~/.pi/agent`; if you
+set `PI_CODING_AGENT_DIR`, use that directory instead.
 
 ## Install the package
 
@@ -17,8 +17,7 @@ pi install npm:@thegamecracks/pi-programmatic-prompt@1.0.0
 ```
 
 Pi records the package and loads the extension from its `pi.extensions`
-manifest. Restart Pi if it was already running, or run `/reload` in an existing
-session.
+manifest. If Pi is already running, restart it or run `/reload` in the session.
 
 ## Add a prompt spec
 
@@ -31,7 +30,7 @@ export default function (snapshot) {
 ```
 
 The file default-exports a function. Pi calls it with a snapshot of the base
-prompt, and the returned string becomes the session prompt.
+prompt, and whatever string it returns becomes the session prompt.
 
 ## Reload the spec in Pi
 
@@ -42,11 +41,10 @@ If Pi is not running, start it. In a session, run:
 ```
 
 Ask Pi a question that normally gets a paragraph answer, such as "What is a hash
-table?". The reply should arrive as a bulleted list. Notice that the instruction
-did not need to be added to `AGENTS.md` or `SYSTEM.md`; it came from
-`programmatic-prompt.ts`.
+table?". You should get a bulleted list back. Notice that the instruction never
+went into `AGENTS.md` or `SYSTEM.md`; it came from `programmatic-prompt.ts`.
 
-Edit the file and return `/reload` again. For example, change the sentence to
+Edit the file and run `/reload` again. Change the sentence to
 `Always answer with one short paragraph.` and ask the same question. The reply
 should switch to a single paragraph, because Pi rebuilt the extension runtime
 and re-evaluated the changed spec.
@@ -73,16 +71,15 @@ Run the preview from the repository root:
 bun src/cli.ts preview /tmp/first-snapshot.json
 ```
 
-The command prints the prompt the spec would return for the fixture. Its last
-line should be `Always answer with one short paragraph.` The base prompt above
-it comes from the fixture, so it differs from the prompt in your live Pi
-session.
+The command prints the prompt the spec returns for the fixture. Its last line
+should be `Always answer with one short paragraph.` The base prompt above it
+comes from the fixture, so it differs from your live Pi session.
 
 If the command prints an error on stderr and exits nonzero, read the message,
 fix the spec, and run it again.
 
-We have installed the package, authored and reloaded a spec in Pi, changed it,
-and previewed it offline. Next, read the
+You've installed the package, written and reloaded a spec in Pi, changed it, and
+previewed it offline. Next, read the
 [prompt snapshot reference](../reference/prompt-snapshot.md) for the full set of
 fields available to a spec, or the
 [prompt lifecycle explanation](../explanation/prompt-lifecycle.md) for why the

@@ -2,8 +2,8 @@
 
 A prompt snapshot is the deep-frozen, plain-data input passed to the default
 export of `<agent-dir>/programmatic-prompt.ts`. The extension builds it from
-Pi's `before_agent_start` event on the first turn of an extension runtime, or
-the preview CLI builds it from a saved fixture.
+Pi's `before_agent_start` event on the first turn of an extension runtime; the
+preview CLI builds it from a saved fixture.
 
 The contract is declared in `src/prompt-snapshot.ts` and re-exported from
 `src/index.ts`.
@@ -51,7 +51,7 @@ interface PromptSnapshot {
 **`basePrompt`**: The chained system prompt Pi rendered at the start of the
 extension runtime, before the spec runs.
 
-**`agentDir`**: Pi's agent config directory. The spec path is resolved as
+**`agentDir`**: Pi's agent config directory. The spec path resolves to
 `<agentDir>/programmatic-prompt.ts`.
 
 **`options`**: Pi's normalized structured prompt options.
@@ -78,7 +78,7 @@ objects shared with the extension.
 
 `parsePromptSnapshot(value)` is the strict validation seam for saved preview
 fixtures. It checks required fields, array element shapes, string records, and
-the `scope` and `origin` enum values. It rejects unknown properties on the
+the `scope` and `origin` enum values, and rejects unknown properties on the
 snapshot, `options`, context files, skills, source info, and model. It returns a
 frozen snapshot built through `createPromptSnapshot()`.
 

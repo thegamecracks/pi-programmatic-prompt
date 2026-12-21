@@ -2,7 +2,7 @@
 
 The spec module at `<agent-dir>/programmatic-prompt.ts` default-exports a
 function that receives a [prompt snapshot](prompt-snapshot.md) and returns the
-authored prompt. The function may return a value or a promise.
+authored prompt, either directly or as a promise.
 
 ## Spec results
 
@@ -11,13 +11,13 @@ authored prompt. The function may return a value or a promise.
 | `string` (including `""`)                               | Used as the final system prompt.                               |
 | `undefined` or `null`                                   | Pass through Pi's base prompt without forcing an override.     |
 | Any other value                                         | Treated as an error: fallback prompt frozen and notified once. |
-| Thrown error, non-function default export, missing spec | See error and missing-spec behavior below.                     |
+| Thrown error, non-function default export, missing spec | See error and missing-spec behaviour below.                    |
 
 ## Missing spec
 
-When `<agent-dir>/programmatic-prompt.ts` does not exist, the extension does not
-return a `systemPrompt` override. Pi's normal prompt is used, and later turns
-resolve the same missing-file state for that extension runtime.
+When `<agent-dir>/programmatic-prompt.ts` does not exist, the extension returns
+no `systemPrompt` override. Pi uses its normal prompt, and later turns see the
+same missing-file state for that extension runtime.
 
 ## Errors
 
@@ -33,8 +33,8 @@ as the fallback session prompt. Pi notifies the session once with the error and
 a `/reload` hint. Later turns in that runtime reuse the frozen prompt without
 repeating the notification or retrying the spec.
 
-Error messages from the spec prefix the spec path unless the thrown message
-already includes it. A wrong return type reports the received type.
+Spec error messages start with the spec path unless the thrown message already
+includes it. A wrong return type reports the type it received.
 
 ## Prompt ownership
 
