@@ -32,7 +32,7 @@ bun src/cli.ts preview examples/snapshot.json
 ## Documentation
 
 Rendered documentation lives at
-<https://thegamecracks.github.io/pi-programmatic-prompt/>.
+<https://blog.thegamecracks.xyz/pi-programmatic-prompt/>.
 
 - [Write your first prompt spec](docs/tutorials/first-prompt-spec.md): install
   the package, author a spec, reload it in Pi, and preview it offline.
