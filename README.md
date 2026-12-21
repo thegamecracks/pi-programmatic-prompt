@@ -14,10 +14,10 @@ export default function (snapshot) {
 
 ## Quick start
 
-Install the package from the directory containing your checkout:
+Install the package from npm:
 
 ```sh
-pi install ./pi-programmatic-prompt
+pi install npm:@thegamecracks/pi-programmatic-prompt@1.0.0
 ```
 
 Create `<agent-dir>/programmatic-prompt.ts` with the spec above, then run

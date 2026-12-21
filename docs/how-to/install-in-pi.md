@@ -1,7 +1,19 @@
 # Install the package in Pi
 
-Install `pi-programmatic-prompt` as a discovered Pi package so Pi can reload it
-with its normal lifecycle.
+Install `@thegamecracks/pi-programmatic-prompt` as a discovered Pi package so Pi
+can reload it with its normal lifecycle.
+
+## Install from npm
+
+Install the published package:
+
+```sh
+pi install npm:@thegamecracks/pi-programmatic-prompt@1.0.0
+```
+
+Pi reads the package's `pi.extensions` manifest and loads its extension entry
+point. After changing the spec or context files (`SYSTEM.md`,
+`APPEND_SYSTEM.md`, `AGENTS.md`), run `/reload` in Pi.
 
 ## Install from a local checkout
 
@@ -10,10 +22,6 @@ From the directory that contains your `pi-programmatic-prompt` checkout, run:
 ```sh
 pi install ./pi-programmatic-prompt
 ```
-
-Pi reads the package's `pi.extensions` manifest and loads `src/extension.ts`.
-After changing the spec or context files (`SYSTEM.md`, `APPEND_SYSTEM.md`,
-`AGENTS.md`), run `/reload` in Pi.
 
 ## Quick-test a checkout without installing
 

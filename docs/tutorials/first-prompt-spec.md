@@ -1,19 +1,19 @@
 # Write your first prompt spec
 
-In this tutorial, we will install `pi-programmatic-prompt` in Pi, author a
-prompt spec that appends an instruction to Pi's base prompt, reload it in a
-session, and preview the spec offline.
+In this tutorial, we will install `@thegamecracks/pi-programmatic-prompt` in Pi,
+author a prompt spec that appends an instruction to Pi's base prompt, reload it
+in a session, and preview the spec offline.
 
-You need Pi installed and this repository checked out locally. We will assume
-your Pi agent directory is the default `~/.pi/agent`; if you set
-`PI_CODING_AGENT_DIR`, use that directory instead.
+You need Pi installed. You also need this repository checked out locally for the
+offline preview later. We will assume your Pi agent directory is the default
+`~/.pi/agent`; if you set `PI_CODING_AGENT_DIR`, use that directory instead.
 
 ## Install the package
 
-From the directory that contains your `pi-programmatic-prompt` checkout, run:
+Install the published package from npm:
 
 ```sh
-pi install ./pi-programmatic-prompt
+pi install npm:@thegamecracks/pi-programmatic-prompt@1.0.0
 ```
 
 Pi records the package and loads the extension from its `pi.extensions`
