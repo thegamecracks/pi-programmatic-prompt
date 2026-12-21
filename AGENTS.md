@@ -1,6 +1,6 @@
 # pi-programmatic-prompt
 
-Pi package whose extension lets `<agent-dir>/programmatic-prompt.ts` author the session's system prompt. See `README.md` for usage and `docs/` for design records.
+Pi package whose extension lets `<agent-dir>/programmatic-prompt.ts` author the session's system prompt. See `README.md` for usage, `GLOSSARY.md` for domain terms, and `docs/adr/0001-runtime-fixed-prompt-at-extension-layer.md` for the core design decision.
 
 ## Tooling
 
@@ -18,8 +18,9 @@ bun run lint
 - `tsconfig.json` extends both `@tsconfig/bun` and `@tsconfig/strictest`, so strict flags such as `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes` are on.
 - `bun check` is Bun's native TypeScript typechecker, not Biome or `tsc`. Pass `--no-script` when invoking it directly if the package `check` script would recurse; the package script already passes `-p tsconfig.json`.
 - `bun fmt` and `bun lint` are Bun's native formatter and linter.
-- `bun check` fails with TS18003 when the project has no TypeScript inputs, so the scaffold ships a minimal `extension.ts` entry.
-- prek is the pre-commit runner: `prek run --all-files` runs hooks; `prek install` installs the git hook. The hook config includes local Bun hooks and a system `lychee` link check (`lychee.toml` is offline-only).
+- `bun check` fails with TS18003 when the project has no TypeScript inputs; keep at least `extension.ts` in the tsconfig include set.
+- prek is the pre-commit runner: `prek run --all-files` runs hooks; `prek install` installs the git hook. The hook config includes local Bun hooks (install, typecheck, format check, lint, test) and a system `lychee` link check (`lychee.toml` is offline-only, so `lychee` has no network dependency).
+- `bun run fmt` writes formatting; prek uses `bun run fmt:check` so hooks do not silently rewrite files.
 
 ## Implementation notes
 
@@ -29,3 +30,4 @@ bun run lint
 - The integration harness captures the effective prompt by aborting the agent in `agent_start`; no provider request or network access is needed. Binding a fake `ExtensionUIContext` with `session.bindExtensions()` lets tests observe error notifications.
 - Pi reconstructs extensions/resources on `/reload` and on resume/new session runtimes, so the extension's in-memory prompt cache is naturally scoped to one runtime.
 - The offline preview CLI is `cli.ts` (package bin `programmatic-prompt`). It accepts only `preview <snapshot.json>` and derives the spec path from `snapshot.agentDir`; it validates snapshots with `parsePromptSnapshot()` and prints spec errors to stderr while still emitting the fallback prompt on stdout.
+- Strictest typechecking catches unannotated parameters in example specs too, because `examples/*.ts` are included in the root tsconfig; keep examples type-correct or exclude them deliberately.

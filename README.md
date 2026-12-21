@@ -99,3 +99,8 @@ bun run check
 bun run fmt
 bun run lint
 ```
+
+## Design records
+
+- `GLOSSARY.md`: canonical terms for the spec, snapshot, and prompt lifecycle.
+- `docs/adr/0001-runtime-fixed-prompt-at-extension-layer.md`: why the prompt is authored at the extension layer and fixed per extension runtime.
