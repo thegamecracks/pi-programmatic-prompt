@@ -13,7 +13,7 @@ files = ["*.md", "*.mdx"]
 options = { printWidth = 80 }
 
 [install]
-minimumReleaseAge = 259200 # 86400 = 1 day, 259200 = 3 days
+minimumReleaseAge = 604800 # 86400 = 1 day, 259200 = 3 days, 604800 = 7 days
 
 [install.security]
 # https://github.com/SocketDev/bun-security-scanner
