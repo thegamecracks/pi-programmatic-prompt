@@ -6,7 +6,9 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const CLI_PATH = join(dirname(fileURLToPath(import.meta.url)), "cli.ts");
+const REPO_DIR = dirname(fileURLToPath(import.meta.url));
+const CLI_PATH = join(REPO_DIR, "cli.ts");
+const EXAMPLE_SNAPSHOT_PATH = join(REPO_DIR, "examples", "snapshot.json");
 const tempRoots: string[] = [];
 
 afterAll(() => {
@@ -78,6 +80,17 @@ describe("preview CLI", () => {
     assert.equal(result.status, 0, result.stderr);
     assert.equal(result.stderr, "");
     assert.equal(result.stdout, "BASE PROMPT|cwd=/tmp/project\n");
+  });
+
+  test("previews the shipped example fixture", () => {
+    const result = runCli(["preview", EXAMPLE_SNAPSHOT_PATH]);
+
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stderr, "");
+    assert.match(result.stdout, /You are a coding assistant/);
+    assert.match(result.stdout, /<addendum>/);
+    assert.match(result.stdout, /- review: Review a pull request\./);
+    assert.doesNotMatch(result.stdout, /Pi documentation is long and verbose/);
   });
 
   test("prints the base prompt when the spec is missing", () => {
