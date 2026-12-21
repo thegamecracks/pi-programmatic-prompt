@@ -42,8 +42,8 @@ bun run lint
 
 ## References
 
-- **When changing extension hooks, prompt projection, or session lifecycle**:
-  read Pi's host extension docs at
+- **When changing Pi extension hooks, prompt projection, or extension/session
+  runtime lifecycle**: read Pi's host extension docs at
   `node_modules/@earendil-works/pi-coding-agent/docs/extensions.md`, hook
   chaining in `dist/core/extensions/runner.js`, and prompt rendering in
   `dist/core/system-prompt.js`.
