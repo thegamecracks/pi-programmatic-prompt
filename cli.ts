@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { createPromptSession, parsePromptSnapshot } from "./prompt-session.ts";
+import { createPromptSession } from "./prompt-session.ts";
+import { parsePromptSnapshot } from "./prompt-snapshot.ts";
 
 const USAGE = `Usage: programmatic-prompt preview <snapshot.json>
 

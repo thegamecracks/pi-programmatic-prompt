@@ -1,6 +1,7 @@
 import { type ExtensionAPI, getAgentDir } from "@earendil-works/pi-coding-agent";
 
-import { createPromptSession, createPromptSnapshot } from "./prompt-session.ts";
+import { createPromptSession } from "./prompt-session.ts";
+import { createPromptSnapshot } from "./prompt-snapshot.ts";
 
 export default function programmaticPromptExtension(pi: ExtensionAPI): void {
   const agentDir = getAgentDir();
