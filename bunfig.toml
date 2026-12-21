@@ -21,6 +21,26 @@ scanner = "@socketsecurity/bun-security-scanner"
 
 [lint]
 typeAware = true
+plugins = ["jsdoc"]
+
+[lint.rules]
+"jsdoc/require-jsdoc" = [
+  "error",
+  { contexts = [
+    "Program",
+    "TSInterfaceDeclaration",
+    "TSInterfaceDeclaration > TSInterfaceBody > TSPropertySignature",
+    "TSTypeAliasDeclaration",
+    "TSMethodSignature",
+    "Program > VariableDeclaration",
+    "ExportNamedDeclaration > VariableDeclaration",
+  ] },
+]
+"jsdoc/require-description" = ["error", { contexts = ["any"] }]
+
+[[lint.overrides]]
+files = ["tests/**/*.ts"]
+rules = { "jsdoc/require-jsdoc" = "off", "jsdoc/require-description" = "off" }
 
 [test]
 coverage = true

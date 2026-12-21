@@ -27,6 +27,9 @@ bun run lint
   which passes `-p tsconfig.json`.
 - `bun fmt` ([docs](https://bun.com/docs/format.md)) and `bun lint`
   ([docs](https://bun.com/docs/lint.md)) are Bun's native formatter and linter.
+  `bun lint` loads `eslint-plugin-jsdoc` from `bunfig.toml` to require JSDoc on
+  modules, declarations, interfaces/types, interface fields, and top-level
+  constants in source and examples; tests are exempt.
 - `bun check` fails with TS18003 when the project has no TypeScript inputs; keep
   at least `src/extension.ts` in the tsconfig include set.
 - `bunfig.toml` ([docs](https://bun.com/docs/runtime/bunfig.md)) configures the

@@ -33,7 +33,8 @@
     "@socketsecurity/bun-security-scanner": "^1.1.3",
     "@tsconfig/bun": "^1.0.12",
     "@tsconfig/strictest": "^2.0.9",
-    "@types/bun": "latest"
+    "@types/bun": "latest",
+    "eslint-plugin-jsdoc": "^65.8.2"
   },
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": "*"
