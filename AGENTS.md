@@ -22,6 +22,11 @@ bun run lint
 - prek is the pre-commit runner: `prek run --all-files` runs hooks; `prek install` installs the git hook. The hook config includes local Bun hooks (install, typecheck, format check, lint, test) and a system `lychee` link check (`lychee.toml` is offline-only, so `lychee` has no network dependency).
 - `bun run fmt` writes formatting; prek uses `bun run fmt:check` so hooks do not silently rewrite files.
 
+## References
+
+- **When changing extension hooks, prompt projection, or session lifecycle**: read Pi's host extension docs at `node_modules/@earendil-works/pi-coding-agent/docs/extensions.md`, hook chaining in `dist/core/extensions/runner.js`, and prompt rendering in `dist/core/system-prompt.js`.
+- **When building or debugging live prompt capture**: see `../pi-read-system-prompt/read-system-prompt.ts` for the network-free session/capture harness pattern.
+
 ## Implementation notes
 
 - Bun caches dynamic `import()` results by URL. `prompt-session.ts` appends a unique query string so a fresh extension runtime re-imports an edited `programmatic-prompt.ts` after `/reload` or session replacement.
