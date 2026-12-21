@@ -1,0 +1,21 @@
+[fmt]
+printWidth = 100
+proseWrap = "always"
+sortImports = true
+sortPackageJson = true
+sortTailwindcss = true
+jsdoc = true
+
+[[fmt.overrides]]
+files = ["*.md", "*.mdx"]
+options = { printWidth = 80 }
+
+[install]
+minimumReleaseAge = 259200 # 86400 = 1 day, 259200 = 3 days
+
+[lint]
+typeAware = true
+
+[test]
+coverage = true
+coverageThreshold = 0.9
