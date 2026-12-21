@@ -4,16 +4,17 @@ import { pathToFileURL } from "node:url";
 
 import type { PromptSnapshot } from "./prompt-snapshot.ts";
 
-export type PromptSource = "spec" | "base" | "fallback";
-
-export interface PromptResolution {
-  readonly prompt: string;
-  readonly source: PromptSource;
-  readonly error?: Error;
-}
+export type PromptResolution =
+  | { readonly prompt?: string; readonly error?: undefined }
+  | { readonly prompt: string; readonly error: Error };
 
 export interface PromptSession {
-  resolve(snapshot: PromptSnapshot): Promise<PromptResolution>;
+  /**
+   * Fix the session prompt from the first snapshot and return it on every later call; later
+   * snapshots are ignored. A spec error is returned only on the first call, while later calls
+   * return the fixed fallback prompt without the error.
+   */
+  resolveSessionPrompt(snapshot: PromptSnapshot): Promise<PromptResolution>;
 }
 
 const PROMPT_SPEC_FILENAME = "programmatic-prompt.ts";
@@ -51,7 +52,7 @@ async function importSpec(specPath: string): Promise<unknown> {
 
 async function resolveOnce(specPath: string, snapshot: PromptSnapshot): Promise<PromptResolution> {
   if (!existsSync(specPath)) {
-    return { prompt: snapshot.basePrompt, source: "base" };
+    return {};
   }
 
   try {
@@ -63,18 +64,17 @@ async function resolveOnce(specPath: string, snapshot: PromptSnapshot): Promise<
     const spec = imported["default"] as (input: PromptSnapshot) => unknown;
     const result: unknown = await spec(snapshot);
     if (result === undefined || result === null) {
-      return { prompt: snapshot.basePrompt, source: "base" };
+      return {};
     }
     if (typeof result !== "string") {
       throw new Error(
         `Prompt spec ${specPath} must return a string, undefined, or null; received ${typeof result}.`,
       );
     }
-    return { prompt: result, source: "spec" };
+    return { prompt: result };
   } catch (error) {
     return {
       prompt: snapshot.basePrompt,
-      source: "fallback",
       error: withSpecLocation(error, specPath),
     };
   }
@@ -82,12 +82,20 @@ async function resolveOnce(specPath: string, snapshot: PromptSnapshot): Promise<
 
 export function createPromptSession(): PromptSession {
   let cached: Promise<PromptResolution> | undefined;
+  let errorDelivered = false;
 
   return {
-    resolve(snapshot) {
-      const specPath = specPathFor(snapshot.agentDir);
-      cached ??= resolveOnce(specPath, snapshot);
-      return cached;
+    async resolveSessionPrompt(snapshot) {
+      cached ??= resolveOnce(specPathFor(snapshot.agentDir), snapshot);
+      const resolution = await cached;
+      if (resolution.error === undefined) {
+        return resolution;
+      }
+      if (errorDelivered) {
+        return { prompt: resolution.prompt };
+      }
+      errorDelivered = true;
+      return resolution;
     },
   };
 }

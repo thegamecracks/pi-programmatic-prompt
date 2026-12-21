@@ -77,9 +77,9 @@ async function main(): Promise<void> {
     const raw = readFileSync(options.snapshotPath, "utf8");
     const snapshot = parsePromptSnapshot(JSON.parse(raw) as unknown);
     const session = createPromptSession();
-    const resolution = await session.resolve(snapshot);
+    const resolution = await session.resolveSessionPrompt(snapshot);
 
-    process.stdout.write(ensureTrailingNewline(resolution.prompt));
+    process.stdout.write(ensureTrailingNewline(resolution.prompt ?? snapshot.basePrompt));
     if (resolution.error) {
       process.stderr.write(`Error: ${resolution.error.message}\n`);
       process.exitCode = 1;

@@ -50,9 +50,9 @@ describe("createPromptSession", () => {
     const dir = makeTempDir();
     const session = createPromptSession();
 
-    const resolution = await session.resolve(makeSnapshot({ agentDir: dir }));
+    const resolution = await session.resolveSessionPrompt(makeSnapshot({ agentDir: dir }));
 
-    assert.deepEqual(resolution, { prompt: "BASE PROMPT", source: "base" });
+    assert.deepEqual(resolution, {});
   });
 
   test("returns the authored string, including an empty string", async () => {
@@ -60,14 +60,16 @@ describe("createPromptSession", () => {
     const session = createPromptSession();
     writeSpec(dir, `export default () => "AUTHORED";`);
 
-    const resolution = await session.resolve(makeSnapshot({ agentDir: dir }));
+    const resolution = await session.resolveSessionPrompt(makeSnapshot({ agentDir: dir }));
 
-    assert.deepEqual(resolution, { prompt: "AUTHORED", source: "spec" });
+    assert.deepEqual(resolution, { prompt: "AUTHORED" });
 
     const emptySession = createPromptSession();
     writeSpec(dir, `export default () => "";`);
-    const emptyResolution = await emptySession.resolve(makeSnapshot({ agentDir: dir }));
-    assert.deepEqual(emptyResolution, { prompt: "", source: "spec" });
+    const emptyResolution = await emptySession.resolveSessionPrompt(
+      makeSnapshot({ agentDir: dir }),
+    );
+    assert.deepEqual(emptyResolution, { prompt: "" });
   });
 
   test("treats undefined and null returns as pass-through", async () => {
@@ -75,17 +77,14 @@ describe("createPromptSession", () => {
 
     const undefinedSession = createPromptSession();
     writeSpec(dir, `export default async () => undefined;`);
-    assert.deepEqual(await undefinedSession.resolve(makeSnapshot({ agentDir: dir })), {
-      prompt: "BASE PROMPT",
-      source: "base",
-    });
+    assert.deepEqual(
+      await undefinedSession.resolveSessionPrompt(makeSnapshot({ agentDir: dir })),
+      {},
+    );
 
     const nullSession = createPromptSession();
     writeSpec(dir, `export default () => null;`);
-    assert.deepEqual(await nullSession.resolve(makeSnapshot({ agentDir: dir })), {
-      prompt: "BASE PROMPT",
-      source: "base",
-    });
+    assert.deepEqual(await nullSession.resolveSessionPrompt(makeSnapshot({ agentDir: dir })), {});
   });
 
   test("falls back to the base prompt on invalid exports, returns, and throws", async () => {
@@ -95,23 +94,36 @@ describe("createPromptSession", () => {
 
     const noDefault = createPromptSession();
     writeSpec(dir, `export const value = "x";`);
-    const noDefaultResolution = await noDefault.resolve(snapshot);
+    const noDefaultResolution = await noDefault.resolveSessionPrompt(snapshot);
     assert.equal(noDefaultResolution.prompt, "BASE PROMPT");
-    assert.equal(noDefaultResolution.source, "fallback");
     assert.match(noDefaultResolution.error?.message ?? "", /default-export a function/);
 
     const nonString = createPromptSession();
     writeSpec(dir, `export default () => 42;`);
-    const nonStringResolution = await nonString.resolve(snapshot);
-    assert.equal(nonStringResolution.source, "fallback");
+    const nonStringResolution = await nonString.resolveSessionPrompt(snapshot);
+    assert.equal(nonStringResolution.prompt, "BASE PROMPT");
     assert.match(nonStringResolution.error?.message ?? "", /received number/);
 
     const throwing = createPromptSession();
     writeSpec(dir, `export default () => { throw new Error("boom"); };`);
-    const throwingResolution = await throwing.resolve(snapshot);
-    assert.equal(throwingResolution.source, "fallback");
+    const throwingResolution = await throwing.resolveSessionPrompt(snapshot);
     assert.equal(throwingResolution.prompt, "BASE PROMPT");
     assert.equal(throwingResolution.error?.message, `Prompt spec at ${specPath} failed: boom`);
+  });
+
+  test("delivers a spec error only on the first resolve", async () => {
+    const dir = makeTempDir();
+    writeSpec(dir, `export default () => { throw new Error("boom"); };`);
+    const session = createPromptSession();
+    const snapshot = makeSnapshot({ agentDir: dir });
+
+    const first = await session.resolveSessionPrompt(snapshot);
+    assert.equal(first.prompt, "BASE PROMPT");
+    assert.match(first.error?.message ?? "", /boom/);
+
+    const second = await session.resolveSessionPrompt(snapshot);
+    assert.equal(second.prompt, "BASE PROMPT");
+    assert.equal(second.error, undefined);
   });
 
   test("passes a frozen snapshot to the spec", async () => {
@@ -126,24 +138,30 @@ describe("createPromptSession", () => {
       ].join(",");`,
     );
 
-    const resolution = await session.resolve(makeSnapshot({ agentDir: dir }));
+    const resolution = await session.resolveSessionPrompt(makeSnapshot({ agentDir: dir }));
 
     assert.equal(resolution.prompt, "true,true,true");
   });
 
-  test("resolves once per session and re-evaluates in a fresh session", async () => {
+  test("fixes the session prompt from the first snapshot and re-evaluates in a fresh session", async () => {
     const dir = makeTempDir();
     const specPath = writeSpec(dir, `export default (snapshot) => "FIRST:" + snapshot.basePrompt;`);
     const session = createPromptSession();
 
-    const first = await session.resolve(makeSnapshot({ agentDir: dir, basePrompt: "A" }));
-    const cached = await session.resolve(makeSnapshot({ agentDir: dir, basePrompt: "B" }));
+    const first = await session.resolveSessionPrompt(
+      makeSnapshot({ agentDir: dir, basePrompt: "A" }),
+    );
+    const cached = await session.resolveSessionPrompt(
+      makeSnapshot({ agentDir: dir, basePrompt: "B" }),
+    );
     assert.equal(first.prompt, "FIRST:A");
     assert.equal(cached.prompt, "FIRST:A");
 
     writeFileSync(specPath, `export default () => "SECOND";`);
     const freshSession = createPromptSession();
-    const fresh = await freshSession.resolve(makeSnapshot({ agentDir: dir, basePrompt: "C" }));
+    const fresh = await freshSession.resolveSessionPrompt(
+      makeSnapshot({ agentDir: dir, basePrompt: "C" }),
+    );
     assert.equal(fresh.prompt, "SECOND");
   });
 });
