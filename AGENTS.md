@@ -20,3 +20,8 @@ bun run lint
 - `bun fmt` and `bun lint` are Bun's native formatter and linter.
 - `bun check` fails with TS18003 when the project has no TypeScript inputs, so the scaffold ships a minimal `extension.ts` entry.
 - prek is the pre-commit runner: `prek run --all-files` runs hooks; `prek install` installs the git hook. The hook config includes local Bun hooks and a system `lychee` link check (`lychee.toml` is offline-only).
+
+## Implementation notes
+
+- Bun caches dynamic `import()` results by URL. `prompt-session.ts` appends a unique query string so a fresh extension runtime re-imports an edited `programmatic-prompt.ts` after `/reload` or session replacement.
+- `bun:test` in Bun 1.5 exposes `afterAll`, not `after`; use `afterAll` for temp-directory cleanup.
