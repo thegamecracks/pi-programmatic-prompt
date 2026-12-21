@@ -36,7 +36,8 @@ export default function (snapshot) {
 
 ## Snapshot contract
 
-The spec receives a deep-frozen, plain-data copy of:
+The snapshot contract lives in `prompt-snapshot.ts`. The spec receives a
+deep-frozen, plain-data copy of:
 
 ```ts
 interface PromptSnapshot {
@@ -60,8 +61,10 @@ interface PromptSnapshot {
       sourceInfo: {
         path: string;
         source: string;
-        scope: string;
-        origin: string;
+        scope: "user" | "project" | "temporary";
+        origin: "package" | "top-level";
+        baseDir?: string;
+        changelogPath?: string;
       };
       disableModelInvocation: boolean;
     }>;
@@ -71,6 +74,11 @@ interface PromptSnapshot {
   };
 }
 ```
+
+`createPromptSnapshot()` trusts Pi's typed runtime input and owns the single
+clone and deep freeze. `parsePromptSnapshot()` is the strict validation seam for
+saved preview fixtures: it checks the required shape and enum values, and
+rejects unknown properties on structured objects.
 
 ### Return contract
 

@@ -1,8 +1,8 @@
 # Agent implementation notes
 
-Reference notes for agents editing `prompt-session.ts`, `extension.ts`,
-`cli.ts`, their tests, or `examples/`. Load these when changing the resolver,
-extension adapter, test harness, preview CLI, or example specs.
+Reference notes for agents editing `prompt-snapshot.ts`, `prompt-session.ts`,
+`extension.ts`, `cli.ts`, their tests, or `examples/`. Load these when changing
+the resolver, extension adapter, test harness, preview CLI, or example specs.
 
 - Bun caches dynamic `import()` results by URL. `prompt-session.ts` appends a
   unique query string so a fresh extension runtime re-imports an edited
@@ -24,6 +24,9 @@ extension adapter, test harness, preview CLI, or example specs.
   accepts only `preview <snapshot.json>`; it validates snapshots with
   `parsePromptSnapshot()` and prints spec errors to stderr while still emitting
   the fallback prompt on stdout.
+- `prompt-snapshot.ts` owns the `PromptSnapshot` contract, clone/deep freeze,
+  and strict validation for preview fixtures. `prompt-session.ts` trusts its
+  frozen snapshot.
 - `prompt-session.ts` owns the `programmatic-prompt.ts` filename convention: it
   derives the spec path from the first snapshot's `agentDir`, and fallback
   errors include that path. Both the extension adapter and preview CLI pass only
