@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import type { NormalizedBuildSystemPromptOptions } from "@earendil-works/pi-coding-agent";
@@ -27,8 +28,10 @@ export interface PromptSession {
   resolve(snapshot: PromptSnapshot): Promise<PromptResolution>;
 }
 
-export interface CreatePromptSessionOptions {
-  specPath: string;
+const PROMPT_SPEC_FILENAME = "programmatic-prompt.ts";
+
+function specPathFor(agentDir: string): string {
+  return join(agentDir, PROMPT_SPEC_FILENAME);
 }
 
 let importSequence = 0;
@@ -154,6 +157,14 @@ function toError(value: unknown): Error {
   return value instanceof Error ? value : new Error(String(value));
 }
 
+function withSpecLocation(error: unknown, specPath: string): Error {
+  const normalized = toError(error);
+  if (normalized.message.includes(specPath)) return normalized;
+  return new Error(`Prompt spec at ${specPath} failed: ${normalized.message}`, {
+    cause: normalized,
+  });
+}
+
 async function importSpec(specPath: string): Promise<unknown> {
   const url = new URL(pathToFileURL(specPath).href);
   // Bun caches dynamic imports by URL. A unique query string ensures each
@@ -189,17 +200,17 @@ async function resolveOnce(specPath: string, snapshot: PromptSnapshot): Promise<
     return {
       prompt: snapshot.basePrompt,
       source: "fallback",
-      error: toError(error),
+      error: withSpecLocation(error, specPath),
     };
   }
 }
 
-export function createPromptSession(options: CreatePromptSessionOptions): PromptSession {
-  const { specPath } = options;
+export function createPromptSession(): PromptSession {
   let cached: Promise<PromptResolution> | undefined;
 
   return {
     resolve(snapshot) {
+      const specPath = specPathFor(snapshot.agentDir);
       cached ??= resolveOnce(specPath, deepFreeze(structuredClone(snapshot)));
       return cached;
     },

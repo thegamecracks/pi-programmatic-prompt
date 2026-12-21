@@ -1,15 +1,10 @@
-import { join } from "node:path";
-
 import { type ExtensionAPI, getAgentDir } from "@earendil-works/pi-coding-agent";
 
 import { createPromptSession, createPromptSnapshot } from "./prompt-session.ts";
 
-const SPEC_FILENAME = "programmatic-prompt.ts";
-
 export default function programmaticPromptExtension(pi: ExtensionAPI): void {
   const agentDir = getAgentDir();
-  const specPath = join(agentDir, SPEC_FILENAME);
-  const session = createPromptSession({ specPath });
+  const session = createPromptSession();
   let notifiedError = false;
 
   pi.on("before_agent_start", async (event, ctx) => {
@@ -27,7 +22,7 @@ export default function programmaticPromptExtension(pi: ExtensionAPI): void {
     if (resolution.error && !notifiedError) {
       notifiedError = true;
       ctx.ui.notify(
-        `programmatic-prompt failed: ${resolution.error.message} Fix ${specPath} and run /reload.`,
+        `programmatic-prompt failed: ${resolution.error.message} Fix the spec and run /reload.`,
         "error",
       );
     }

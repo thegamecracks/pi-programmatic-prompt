@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 import { readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { createPromptSession, parsePromptSnapshot } from "./prompt-session.ts";
@@ -75,8 +75,7 @@ async function main(): Promise<void> {
   try {
     const raw = readFileSync(options.snapshotPath, "utf8");
     const snapshot = parsePromptSnapshot(JSON.parse(raw) as unknown);
-    const specPath = join(snapshot.agentDir, "programmatic-prompt.ts");
-    const session = createPromptSession({ specPath });
+    const session = createPromptSession();
     const resolution = await session.resolve(snapshot);
 
     process.stdout.write(ensureTrailingNewline(resolution.prompt));

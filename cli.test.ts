@@ -97,7 +97,7 @@ describe("preview CLI", () => {
 
     assert.equal(result.status, 1);
     assert.equal(result.stdout, "BASE PROMPT\n");
-    assert.match(result.stderr, /Error: boom/);
+    assert.match(result.stderr, /Error: .*boom/);
   });
 
   test("rejects malformed snapshots and invalid arguments", () => {

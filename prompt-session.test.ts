@@ -200,46 +200,42 @@ describe("prompt snapshot", () => {
 
 describe("createPromptSession", () => {
   test("passes through the base prompt when the spec is missing", async () => {
-    const specPath = join(makeTempDir(), "programmatic-prompt.ts");
-    const session = createPromptSession({ specPath });
+    const dir = makeTempDir();
+    const session = createPromptSession();
 
-    const resolution = await session.resolve(makeSnapshot());
+    const resolution = await session.resolve(makeSnapshot({ agentDir: dir }));
 
     assert.deepEqual(resolution, { prompt: "BASE PROMPT", source: "base" });
   });
 
   test("returns the authored string, including an empty string", async () => {
     const dir = makeTempDir();
-    const session = createPromptSession({
-      specPath: writeSpec(dir, `export default () => "AUTHORED";`),
-    });
+    const session = createPromptSession();
+    writeSpec(dir, `export default () => "AUTHORED";`);
 
-    const resolution = await session.resolve(makeSnapshot());
+    const resolution = await session.resolve(makeSnapshot({ agentDir: dir }));
 
     assert.deepEqual(resolution, { prompt: "AUTHORED", source: "spec" });
 
-    const emptySession = createPromptSession({
-      specPath: writeSpec(dir, `export default () => "";`),
-    });
-    const emptyResolution = await emptySession.resolve(makeSnapshot());
+    const emptySession = createPromptSession();
+    writeSpec(dir, `export default () => "";`);
+    const emptyResolution = await emptySession.resolve(makeSnapshot({ agentDir: dir }));
     assert.deepEqual(emptyResolution, { prompt: "", source: "spec" });
   });
 
   test("treats undefined and null returns as pass-through", async () => {
     const dir = makeTempDir();
 
-    const undefinedSession = createPromptSession({
-      specPath: writeSpec(dir, `export default async () => undefined;`),
-    });
-    assert.deepEqual(await undefinedSession.resolve(makeSnapshot()), {
+    const undefinedSession = createPromptSession();
+    writeSpec(dir, `export default async () => undefined;`);
+    assert.deepEqual(await undefinedSession.resolve(makeSnapshot({ agentDir: dir })), {
       prompt: "BASE PROMPT",
       source: "base",
     });
 
-    const nullSession = createPromptSession({
-      specPath: writeSpec(dir, `export default () => null;`),
-    });
-    assert.deepEqual(await nullSession.resolve(makeSnapshot()), {
+    const nullSession = createPromptSession();
+    writeSpec(dir, `export default () => null;`);
+    assert.deepEqual(await nullSession.resolve(makeSnapshot({ agentDir: dir })), {
       prompt: "BASE PROMPT",
       source: "base",
     });
@@ -247,45 +243,43 @@ describe("createPromptSession", () => {
 
   test("falls back to the base prompt on invalid exports, returns, and throws", async () => {
     const dir = makeTempDir();
+    const specPath = join(dir, "programmatic-prompt.ts");
+    const snapshot = makeSnapshot({ agentDir: dir });
 
-    const noDefault = createPromptSession({
-      specPath: writeSpec(dir, `export const value = "x";`),
-    });
-    const noDefaultResolution = await noDefault.resolve(makeSnapshot());
+    const noDefault = createPromptSession();
+    writeSpec(dir, `export const value = "x";`);
+    const noDefaultResolution = await noDefault.resolve(snapshot);
     assert.equal(noDefaultResolution.prompt, "BASE PROMPT");
     assert.equal(noDefaultResolution.source, "fallback");
     assert.match(noDefaultResolution.error?.message ?? "", /default-export a function/);
 
-    const nonString = createPromptSession({
-      specPath: writeSpec(dir, `export default () => 42;`),
-    });
-    const nonStringResolution = await nonString.resolve(makeSnapshot());
+    const nonString = createPromptSession();
+    writeSpec(dir, `export default () => 42;`);
+    const nonStringResolution = await nonString.resolve(snapshot);
     assert.equal(nonStringResolution.source, "fallback");
     assert.match(nonStringResolution.error?.message ?? "", /received number/);
 
-    const throwing = createPromptSession({
-      specPath: writeSpec(dir, `export default () => { throw new Error("boom"); };`),
-    });
-    const throwingResolution = await throwing.resolve(makeSnapshot());
+    const throwing = createPromptSession();
+    writeSpec(dir, `export default () => { throw new Error("boom"); };`);
+    const throwingResolution = await throwing.resolve(snapshot);
     assert.equal(throwingResolution.source, "fallback");
     assert.equal(throwingResolution.prompt, "BASE PROMPT");
-    assert.equal(throwingResolution.error?.message, "boom");
+    assert.equal(throwingResolution.error?.message, `Prompt spec at ${specPath} failed: boom`);
   });
 
   test("passes a frozen snapshot to the spec", async () => {
     const dir = makeTempDir();
-    const session = createPromptSession({
-      specPath: writeSpec(
-        dir,
-        `export default (snapshot) => [
-          Object.isFrozen(snapshot),
-          Object.isFrozen(snapshot.options),
-          Object.isFrozen(snapshot.options.selectedTools),
-        ].join(",");`,
-      ),
-    });
+    const session = createPromptSession();
+    writeSpec(
+      dir,
+      `export default (snapshot) => [
+        Object.isFrozen(snapshot),
+        Object.isFrozen(snapshot.options),
+        Object.isFrozen(snapshot.options.selectedTools),
+      ].join(",");`,
+    );
 
-    const resolution = await session.resolve(makeSnapshot());
+    const resolution = await session.resolve(makeSnapshot({ agentDir: dir }));
 
     assert.equal(resolution.prompt, "true,true,true");
   });
@@ -293,16 +287,16 @@ describe("createPromptSession", () => {
   test("resolves once per session and re-evaluates in a fresh session", async () => {
     const dir = makeTempDir();
     const specPath = writeSpec(dir, `export default (snapshot) => "FIRST:" + snapshot.basePrompt;`);
-    const session = createPromptSession({ specPath });
+    const session = createPromptSession();
 
-    const first = await session.resolve(makeSnapshot({ basePrompt: "A" }));
-    const cached = await session.resolve(makeSnapshot({ basePrompt: "B" }));
+    const first = await session.resolve(makeSnapshot({ agentDir: dir, basePrompt: "A" }));
+    const cached = await session.resolve(makeSnapshot({ agentDir: dir, basePrompt: "B" }));
     assert.equal(first.prompt, "FIRST:A");
     assert.equal(cached.prompt, "FIRST:A");
 
     writeFileSync(specPath, `export default () => "SECOND";`);
-    const freshSession = createPromptSession({ specPath });
-    const fresh = await freshSession.resolve(makeSnapshot({ basePrompt: "C" }));
+    const freshSession = createPromptSession();
+    const fresh = await freshSession.resolve(makeSnapshot({ agentDir: dir, basePrompt: "C" }));
     assert.equal(fresh.prompt, "SECOND");
   });
 });

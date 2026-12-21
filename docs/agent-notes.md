@@ -21,10 +21,13 @@ extension adapter, test harness, preview CLI, or example specs.
   runtimes, so the extension's in-memory prompt cache is naturally scoped to one
   runtime.
 - The offline preview CLI is `cli.ts` (package bin `programmatic-prompt`). It
-  accepts only `preview <snapshot.json>` and derives the spec path from
-  `snapshot.agentDir`; it validates snapshots with `parsePromptSnapshot()` and
-  prints spec errors to stderr while still emitting the fallback prompt on
-  stdout.
+  accepts only `preview <snapshot.json>`; it validates snapshots with
+  `parsePromptSnapshot()` and prints spec errors to stderr while still emitting
+  the fallback prompt on stdout.
+- `prompt-session.ts` owns the `programmatic-prompt.ts` filename convention: it
+  derives the spec path from the first snapshot's `agentDir`, and fallback
+  errors include that path. Both the extension adapter and preview CLI pass only
+  a snapshot to `PromptSession`.
 - Strictest typechecking catches unannotated parameters in example specs too,
   because `examples/*.ts` are included in the root tsconfig; keep examples
   type-correct or exclude them deliberately.
