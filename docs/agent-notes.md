@@ -1,8 +1,9 @@
 # Agent implementation notes
 
-Reference notes for agents editing `prompt-snapshot.ts`, `prompt-session.ts`,
-`extension.ts`, `cli.ts`, their tests, or `examples/`. Load these when changing
-the resolver, extension adapter, test harness, preview CLI, or example specs.
+Reference notes for agents editing `src/prompt-snapshot.ts`,
+`src/prompt-session.ts`, `src/extension.ts`, `src/cli.ts`, their tests, or
+`examples/`. Load these when changing the resolver, extension adapter, test
+harness, preview CLI, or example specs.
 
 - Bun caches dynamic `import()` results by URL. `prompt-session.ts` appends a
   unique query string so a fresh extension runtime re-imports an edited
@@ -20,15 +21,18 @@ the resolver, extension adapter, test harness, preview CLI, or example specs.
 - Pi reconstructs extensions/resources on `/reload` and on resume/new session
   runtimes, so the extension's in-memory prompt cache is naturally scoped to one
   runtime.
-- The offline preview CLI is `cli.ts` (package bin `programmatic-prompt`). It
-  accepts only `preview <snapshot.json>`; it validates snapshots with
+- The offline preview CLI is `src/cli.ts` (package bin `programmatic-prompt`).
+  It accepts only `preview <snapshot.json>`; it validates snapshots with
   `parsePromptSnapshot()` and prints spec errors to stderr while still emitting
   the fallback prompt on stdout.
-- `prompt-snapshot.ts` owns the `PromptSnapshot` contract, clone/deep freeze,
-  and strict validation for preview fixtures. `prompt-session.ts` trusts its
-  frozen snapshot.
-- `prompt-session.ts` owns the `programmatic-prompt.ts` filename convention: it
-  derives the spec path from the first snapshot's `agentDir`, and fallback
+- `src/index.ts` is the public package interface: it re-exports the
+  `PromptSnapshot` contract and `PromptSession` module. `src/extension.ts` and
+  `src/cli.ts` are adapters over that interface.
+- `src/prompt-snapshot.ts` owns the `PromptSnapshot` contract, clone/deep
+  freeze, and strict validation for preview fixtures. `src/prompt-session.ts`
+  trusts its frozen snapshot.
+- `src/prompt-session.ts` owns the `programmatic-prompt.ts` filename convention:
+  it derives the spec path from the first snapshot's `agentDir`, and fallback
   errors include that path. Both the extension adapter and preview CLI pass only
   a snapshot to `PromptSession`. The session also owns the once-per-runtime
   error delivery: only the first `resolveSessionPrompt` call returns `error`,

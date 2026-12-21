@@ -4,8 +4,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { createPromptSession } from "./prompt-session.ts";
-import { createPromptSnapshot, type PromptSnapshot } from "./prompt-snapshot.ts";
+import { createPromptSession, createPromptSnapshot, type PromptSnapshot } from "../src/index.ts";
 
 const tempRoots: string[] = [];
 

@@ -6,9 +6,21 @@
     "pi-package"
   ],
   "bin": {
-    "programmatic-prompt": "./cli.ts"
+    "programmatic-prompt": "./src/cli.ts"
   },
+  "files": [
+    "src",
+    "examples",
+    "docs",
+    "README.md",
+    "GLOSSARY.md"
+  ],
   "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./cli": "./src/cli.ts",
+    "./extension": "./src/extension.ts"
+  },
   "scripts": {
     "test": "bun test",
     "check": "bun check -p tsconfig.json",
@@ -29,7 +41,7 @@
   "packageManager": "bun@1.5.0",
   "pi": {
     "extensions": [
-      "./extension.ts"
+      "./src/extension.ts"
     ]
   }
 }

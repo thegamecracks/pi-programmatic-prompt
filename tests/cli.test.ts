@@ -6,8 +6,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const REPO_DIR = dirname(fileURLToPath(import.meta.url));
-const CLI_PATH = join(REPO_DIR, "cli.ts");
+const REPO_DIR = join(dirname(fileURLToPath(import.meta.url)), "..");
+const CLI_PATH = join(REPO_DIR, "src", "cli.ts");
 const EXAMPLE_SNAPSHOT_PATH = join(REPO_DIR, "examples", "snapshot.json");
 const tempRoots: string[] = [];
 

@@ -17,10 +17,10 @@ import {
   SettingsManager,
 } from "@earendil-works/pi-coding-agent";
 
-import extension from "./extension.ts";
+import extension from "../src/extension.ts";
 
-const REPO_DIR = dirname(fileURLToPath(import.meta.url));
-const EXTENSION_PATH = join(REPO_DIR, "extension.ts");
+const REPO_DIR = join(dirname(fileURLToPath(import.meta.url)), "..");
+const EXTENSION_PATH = join(REPO_DIR, "src", "extension.ts");
 const MODEL = "openai/gpt-6.2-sol";
 const ENV_AGENT_DIR = "PI_CODING_AGENT_DIR";
 const tempRoots: string[] = [];

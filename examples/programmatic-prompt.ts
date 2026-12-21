@@ -1,4 +1,4 @@
-import type { PromptSnapshot } from "../prompt-snapshot.ts";
+import type { PromptSnapshot } from "../src/index.ts";
 
 // Example prompt spec: drop the docs block, move addendum before rules, and
 // rebuild the available_skills block from the structured snapshot options.

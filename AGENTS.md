@@ -28,7 +28,7 @@ bun run lint
 - `bun fmt` ([docs](https://bun.com/docs/format.md)) and `bun lint`
   ([docs](https://bun.com/docs/lint.md)) are Bun's native formatter and linter.
 - `bun check` fails with TS18003 when the project has no TypeScript inputs; keep
-  at least `extension.ts` in the tsconfig include set.
+  at least `src/extension.ts` in the tsconfig include set.
 - `bunfig.toml` ([docs](https://bun.com/docs/runtime/bunfig.md)) configures the
   formatter, linter, test coverage, and install policy.
 - prek ([docs](https://prek.j178.dev/llms.txt)) is the pre-commit runner:
@@ -52,3 +52,12 @@ bun run lint
   session/capture harness pattern.
 - **When editing the resolver, extension adapter, test harness, preview CLI, or
   examples**: read `docs/agent-notes.md` for failure modes and harness details.
+
+## Package layout
+
+- `src/index.ts`: public package interface re-exporting the snapshot contract
+  and prompt session.
+- `src/prompt-snapshot.ts`, `src/prompt-session.ts`: resolver modules.
+- `src/extension.ts`, `src/cli.ts`: Pi extension and preview CLI adapters.
+- `tests/*.test.ts`: unit and integration tests.
+- `examples/`: sample spec and snapshot fixture.

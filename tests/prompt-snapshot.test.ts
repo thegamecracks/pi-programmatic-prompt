@@ -1,11 +1,7 @@
 import { describe, test } from "bun:test";
 import assert from "node:assert/strict";
 
-import {
-  createPromptSnapshot,
-  parsePromptSnapshot,
-  type PromptSnapshot,
-} from "./prompt-snapshot.ts";
+import { createPromptSnapshot, parsePromptSnapshot, type PromptSnapshot } from "../src/index.ts";
 
 function makeSnapshot(overrides: Partial<PromptSnapshot> = {}): PromptSnapshot {
   return createPromptSnapshot({

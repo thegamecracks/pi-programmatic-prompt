@@ -36,8 +36,9 @@ export default function (snapshot) {
 
 ## Snapshot contract
 
-The snapshot contract lives in `prompt-snapshot.ts`. The spec receives a
-deep-frozen, plain-data copy of:
+The snapshot contract lives in `src/prompt-snapshot.ts` and is re-exported from
+the package entry point `src/index.ts`. The spec receives a deep-frozen,
+plain-data copy of:
 
 ```ts
 interface PromptSnapshot {
@@ -112,13 +113,13 @@ Preview a spec offline against a saved snapshot fixture without starting a Pi
 session or touching the network:
 
 ```sh
-bun cli.ts preview examples/snapshot.json
+bun src/cli.ts preview examples/snapshot.json
 ```
 
 The CLI reads the fixture, validates it, resolves the spec at
 `<snapshot.agentDir>/programmatic-prompt.ts`, and prints the resulting prompt to
 stdout. Spec errors still print the fallback prompt to stdout, report the error
-on stderr, and exit nonzero. Run `bun cli.ts --help` for usage.
+on stderr, and exit nonzero. Run `bun src/cli.ts --help` for usage.
 
 The `examples/` directory contains a sample spec and snapshot showing how to
 drop `<docs>`, move `<addendum>` before `<rules>`, and rebuild
