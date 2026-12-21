@@ -1,0 +1,10 @@
+{
+  "plugin": ["typedoc-plugin-markdown"],
+  "entryPoints": ["src/index.ts", "src/extension.ts", "src/cli.ts"],
+  "tsconfig": "tsconfig.json",
+  "router": "module",
+  "readme": "none",
+  "entryFileName": "overview",
+  "out": "docs/_build/docs/reference/typescript",
+  "cleanOutputDir": true
+}
