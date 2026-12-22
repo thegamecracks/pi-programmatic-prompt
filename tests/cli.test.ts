@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const REPO_DIR = join(dirname(fileURLToPath(import.meta.url)), "..");
 const CLI_PATH = join(REPO_DIR, "src", "cli.ts");
+const EXAMPLE_SNAPSHOT_PATH = join(REPO_DIR, "tests", "fixtures", "snapshot.json");
 const EXTENSION_PATH = join(REPO_DIR, "src", "extension.ts");
 const MODEL = "openai/gpt-6.2-sol";
 const tempRoots: string[] = [];
@@ -119,9 +120,9 @@ describe("preview CLI", () => {
     )
       .replace(/import type \{ PromptSnapshot \} from "[^"]+";\n/, "")
       .replace("snapshot: PromptSnapshot", "snapshot");
-    const snapshot = JSON.parse(
-      extractCodeBlock(readFileSync(join(REPO_DIR, "docs", "examples", "snapshot.md"), "utf8")),
-    ) as { agentDir: string };
+    const snapshot = JSON.parse(readFileSync(EXAMPLE_SNAPSHOT_PATH, "utf8")) as {
+      agentDir: string;
+    };
     snapshot.agentDir = root;
     writeFileSync(join(root, "programmatic-prompt.ts"), `${spec}\n`);
     const snapshotPath = join(root, "snapshot.json");

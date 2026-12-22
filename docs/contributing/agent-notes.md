@@ -61,7 +61,7 @@ slash command, live session harness, CLI, test harness, or example specs.
   that path. `resolvePromptSpec()` is the stateless seam; `PromptSession` adds
   once-per-runtime caching and once-only error delivery. An absent `prompt`
   means pass through Pi's base prompt.
-- The example spec and snapshot fixture live as fenced code blocks in
-  `docs/examples/programmatic-prompt.md` and `snapshot.md`. Keep the spec
-  type-correct when editing it; the CLI test extracts both blocks and previews
-  the fixture.
+- The example spec lives as a fenced code block in
+  `docs/examples/programmatic-prompt.md`, and the CLI test reads the snapshot
+  fixture from `tests/fixtures/snapshot.json`. Keep both valid when editing the
+  example.
