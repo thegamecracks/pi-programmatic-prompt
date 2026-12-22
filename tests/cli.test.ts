@@ -8,7 +8,6 @@ import { fileURLToPath } from "node:url";
 
 const REPO_DIR = join(dirname(fileURLToPath(import.meta.url)), "..");
 const CLI_PATH = join(REPO_DIR, "src", "cli.ts");
-const EXAMPLE_SNAPSHOT_PATH = join(REPO_DIR, "docs", "examples", "snapshot.json");
 const EXTENSION_PATH = join(REPO_DIR, "src", "extension.ts");
 const MODEL = "openai/gpt-6.2-sol";
 const tempRoots: string[] = [];
@@ -64,6 +63,12 @@ function makeFixture(specSource?: string): {
   return { snapshotPath, snapshot };
 }
 
+function extractCodeBlock(markdown: string): string {
+  const match = markdown.match(/```[^\n]*\n([\s\S]*?)\n```/);
+  assert.ok(match?.[1]);
+  return match[1];
+}
+
 function runCli(args: string[], env: Record<string, string> = {}) {
   return spawnSync(process.execPath, [CLI_PATH, ...args], {
     encoding: "utf8",
@@ -106,8 +111,23 @@ describe("preview CLI", () => {
     assert.equal(result.stdout, "BASE PROMPT|cwd=/tmp/project\n");
   });
 
-  test("previews the shipped example fixture", () => {
-    const result = runCli(["preview", EXAMPLE_SNAPSHOT_PATH]);
+  test("previews the documented example fixture", () => {
+    const root = mkdtempSync(join(tmpdir(), "pi-programmatic-prompt-example-"));
+    tempRoots.push(root);
+    const spec = extractCodeBlock(
+      readFileSync(join(REPO_DIR, "docs", "examples", "programmatic-prompt.md"), "utf8"),
+    )
+      .replace(/import type \{ PromptSnapshot \} from "[^"]+";\n/, "")
+      .replace("snapshot: PromptSnapshot", "snapshot");
+    const snapshot = JSON.parse(
+      extractCodeBlock(readFileSync(join(REPO_DIR, "docs", "examples", "snapshot.md"), "utf8")),
+    ) as { agentDir: string };
+    snapshot.agentDir = root;
+    writeFileSync(join(root, "programmatic-prompt.ts"), `${spec}\n`);
+    const snapshotPath = join(root, "snapshot.json");
+    writeFileSync(snapshotPath, JSON.stringify(snapshot));
+
+    const result = runCli(["preview", snapshotPath]);
 
     assert.equal(result.status, 0, result.stderr);
     assert.equal(result.stderr, "");

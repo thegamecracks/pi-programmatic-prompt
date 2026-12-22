@@ -61,7 +61,7 @@ slash command, live session harness, CLI, test harness, or example specs.
   that path. `resolvePromptSpec()` is the stateless seam; `PromptSession` adds
   once-per-runtime caching and once-only error delivery. An absent `prompt`
   means pass through Pi's base prompt.
-- Strictest typechecking catches unannotated parameters in example specs too,
-  because `docs/examples/*.ts` are included in the root tsconfig. Keep examples
-  type-correct or exclude them deliberately, and update the matching `.md`
-  wrapper in `docs/examples/` when changing an example file.
+- The example spec and snapshot fixture live as fenced code blocks in
+  `docs/examples/programmatic-prompt.md` and `snapshot.md`. Keep the spec
+  type-correct when editing it; the CLI test extracts both blocks and previews
+  the fixture.
