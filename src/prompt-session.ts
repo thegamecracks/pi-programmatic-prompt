@@ -1,6 +1,6 @@
 /** Resolves the `programmatic-prompt.ts` spec once per extension runtime and caches the result. */
-import { existsSync } from "node:fs";
-import { join } from "node:path";
+import { copyFileSync, existsSync, rmSync } from "node:fs";
+import { basename, dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import type { PromptSnapshot } from "./prompt-snapshot.ts";
@@ -79,18 +79,26 @@ function withSpecLocation(error: unknown, specPath: string): Error {
 }
 
 /**
- * Import a spec with a unique query string so every call re-evaluates it.
+ * Copy the spec to a unique sibling filename and import that copy, so every call re-evaluates it
+ * even when a module loader caches transformed modules by file path (such as jiti in Pi's extension
+ * loader) and ignores URL query strings. The sibling location preserves relative imports from the
+ * spec.
  *
  * @param specPath Path to the prompt spec module to import.
  * @returns The imported module namespace.
  */
 async function importSpec(specPath: string): Promise<unknown> {
-  const url = new URL(pathToFileURL(specPath).href);
-  // Bun caches dynamic imports by URL. A unique query string ensures each
-  // extension runtime re-evaluates the spec file after `/reload`.
   importSequence += 1;
-  url.searchParams.set("v", String(importSequence));
-  return await import(url.href);
+  const tempPath = join(
+    dirname(specPath),
+    `.${basename(specPath)}.${process.pid}.${importSequence}.ts`,
+  );
+  copyFileSync(specPath, tempPath);
+  try {
+    return await import(pathToFileURL(tempPath).href);
+  } finally {
+    rmSync(tempPath, { force: true });
+  }
 }
 
 /**

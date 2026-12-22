@@ -18,11 +18,13 @@ prefix cache. The same applies to other Pi-native prompt inputs such as
 `SYSTEM.md`. The runtime-scoped cache only keeps the prompt byte-stable between
 turns without a reload.
 
-The resolver also busts the runtime's dynamic import cache on every spec import,
-so a new runtime reads the edited file instead of a module cached by URL from
-the previous runtime. The session cache owns the once-per-runtime error
-delivery: only the first resolution returns a failure diagnostic to the
-extension adapter, which forwards it to Pi's user notification once.
+The resolver also busts the runtime's module cache on every spec import by
+copying the spec to a unique sibling filename and importing that copy, so a new
+runtime reads the edited file even when Pi's jiti extension loader caches
+transformed modules by file path and ignores URL query strings. The session
+cache owns the once-per-runtime error delivery: only the first resolution
+returns a failure diagnostic to the extension adapter, which forwards it to Pi's
+user notification once.
 
 `/programmatic-prompt check` and `/programmatic-prompt echo` use a separate
 stateless resolution, so they preview the latest spec file without changing the
@@ -30,10 +32,11 @@ fixed session prompt. Run `/reload` when you want Pi to use the preview.
 
 ## How specs and helper modules are loaded
 
-Each runtime evaluates the spec with a fresh dynamic import. The resolver
-appends a unique query string to the spec URL, which bypasses the runtime's
-module cache for `programmatic-prompt.ts`. The default export is awaited, so a
-spec can return a string directly or a promise of one.
+Each runtime evaluates the spec with a fresh import from a uniquely named copy
+of `programmatic-prompt.ts` in the same directory, which bypasses module caches
+for the spec file while keeping its relative imports resolving from the same
+directory. The default export is awaited, so a spec can return a string directly
+or a promise of one.
 
 The runtime still caches the spec's imports under their own URLs. Editing a
 relative helper module therefore does not change the next runtime's prompt after

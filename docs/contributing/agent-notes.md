@@ -6,11 +6,14 @@ Reference notes for agents editing `src/prompt-snapshot.ts`,
 `docs/examples/`. Load these when changing the resolver, extension adapter,
 slash command, live session harness, CLI, test harness, or example specs.
 
-- JavaScript runtimes cache dynamic `import()` results by URL.
-  `prompt-session.ts` appends a unique query string so every
-  `resolvePromptSpec()` call re-imports an edited `programmatic-prompt.ts`.
-  `PromptSession` caches the first result for the extension runtime; `check`,
-  `echo`, and CLI `preview` call the stateless resolver directly.
+- JavaScript runtimes cache dynamic `import()` results by URL, and Pi's jiti
+  extension loader caches transformed modules by file path while ignoring URL
+  query strings. `prompt-session.ts` copies the spec to a unique sibling
+  filename before importing it so every `resolvePromptSpec()` call re-evaluates
+  an edited `programmatic-prompt.ts` while relative imports still resolve from
+  the same directory. `PromptSession` caches the first result for the extension
+  runtime; `check`, `echo`, and CLI `preview` call the stateless resolver
+  directly.
 - `bun:test` in Bun 1.5 exposes `afterAll`, not `after`; use `afterAll` for
   temp-directory cleanup.
 - The extension reads the spec path from `getAgentDir()`, which honours

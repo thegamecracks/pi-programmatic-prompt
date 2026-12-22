@@ -2,7 +2,10 @@ import { afterAll, describe, test } from "bun:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+import { createJiti } from "jiti";
 
 import {
   createPromptSession,
@@ -11,6 +14,7 @@ import {
   resolvePromptSpec,
 } from "../src/index.ts";
 
+const REPO_DIR = join(dirname(fileURLToPath(import.meta.url)), "..");
 const tempRoots: string[] = [];
 
 afterAll(() => {
@@ -228,6 +232,22 @@ describe("resolvePromptSpec", () => {
 
     writeSpec(dir, `export default () => "TWO";`);
     assert.deepEqual(await resolvePromptSpec(snapshot), { prompt: "TWO" });
+  });
+
+  test("re-evaluates an edited spec when loaded through a jiti-transformed module", async () => {
+    const dir = makeTempDir();
+    const snapshot = makeSnapshot({ agentDir: dir });
+    writeSpec(dir, `export default () => "ONE";`);
+
+    const jiti = createJiti(import.meta.url, { moduleCache: false, tryNative: false });
+    const loaded = await jiti.import<typeof import("../src/prompt-session.ts")>(
+      pathToFileURL(join(REPO_DIR, "src", "prompt-session.ts")).href,
+    );
+
+    assert.deepEqual(await loaded.resolvePromptSpec(snapshot), { prompt: "ONE" });
+
+    writeSpec(dir, `export default () => "TWO";`);
+    assert.deepEqual(await loaded.resolvePromptSpec(snapshot), { prompt: "TWO" });
   });
 
   test("returns pass-through and fallback errors without session state", async () => {

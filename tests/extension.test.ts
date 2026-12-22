@@ -21,6 +21,7 @@ import extension from "../src/extension.ts";
 
 const REPO_DIR = join(dirname(fileURLToPath(import.meta.url)), "..");
 const EXTENSION_PATH = join(REPO_DIR, "src", "extension.ts");
+const JITI_PATH = join(REPO_DIR, "node_modules", "jiti", "lib", "jiti.mjs");
 const MODEL = "openai/gpt-6.2-sol";
 const ENV_AGENT_DIR = "PI_CODING_AGENT_DIR";
 const tempRoots: string[] = [];
@@ -58,17 +59,24 @@ interface Fixture {
   specPath: string;
 }
 
-function makeFixture(specSource?: string): Fixture {
+function makeFixture(specSource?: string, options: { transformed?: boolean } = {}): Fixture {
   const root = mkdtempSync(join(tmpdir(), "pi-programmatic-prompt-extension-"));
   tempRoots.push(root);
   const agentDir = join(root, "agent");
   const cwd = join(root, "project");
   mkdirSync(join(agentDir, "extensions"), { recursive: true });
   mkdirSync(cwd, { recursive: true });
-  writeFileSync(
-    join(agentDir, "extensions", "load-programmatic-prompt.ts"),
-    `export { default } from ${JSON.stringify(pathToFileURL(EXTENSION_PATH).href)};\n`,
-  );
+  const loadExtensionSource = options.transformed
+    ? `import { createJiti } from ${JSON.stringify(JITI_PATH)};
+export default async function (pi) {
+  const jiti = createJiti(import.meta.url, { moduleCache: false, tryNative: false });
+  const mod = await jiti.import(${JSON.stringify(pathToFileURL(EXTENSION_PATH).href)});
+  const factory = mod.default ?? mod;
+  await factory(pi);
+}
+`
+    : `export { default } from ${JSON.stringify(pathToFileURL(EXTENSION_PATH).href)};\n`;
+  writeFileSync(join(agentDir, "extensions", "load-programmatic-prompt.ts"), loadExtensionSource);
   const specPath = join(agentDir, "programmatic-prompt.ts");
   if (specSource !== undefined) writeFileSync(specPath, specSource);
   return { agentDir, cwd, specPath };
@@ -342,6 +350,29 @@ describe("programmatic-prompt slash command", () => {
       await harness.runCommand("/programmatic-prompt check");
       assert.equal(harness.notifications[2]?.type, "error");
       assert.match(harness.notifications[2]?.message ?? "", /Result: error: .*check boom/);
+    } finally {
+      harness.dispose();
+    }
+  });
+
+  test("echo previews an edited spec through a jiti-transformed extension", async () => {
+    const fixture = makeFixture(`export default () => "ONE";`, { transformed: true });
+    const harness = await openHarness(fixture);
+    try {
+      assert.equal(await harness.sendPrompt("first"), "ONE");
+      writeFileSync(harness.specPath, `export default () => "TWO";`);
+      harness.selections.push("Show in transcript (collapsed)");
+      await harness.runCommand("/programmatic-prompt echo");
+
+      const entry = harness.session.sessionManager
+        .getEntries()
+        .find(
+          (candidate) =>
+            candidate.type === "custom" && candidate.customType === "programmatic-prompt-preview",
+        );
+      assert.ok(entry);
+      if (entry.type !== "custom") throw new Error("expected a custom entry");
+      assert.deepEqual(entry.data, { content: "TWO" });
     } finally {
       harness.dispose();
     }
