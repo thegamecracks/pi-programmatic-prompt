@@ -43,31 +43,6 @@ agent** so the agent can verify the preview and correct any mismatches. When you
 are satisfied, it suggests starting a `/new` session or using `/reload` to apply
 the change to the current session.
 
-### Manual request
-
-You can also send your agent a request yourself. Adapt the list and keep the
-link so the agent can find the setup guide and its linked references:
-
-```text
-Help me configure my pi-programmatic-prompt spec. Read the agent setup guide first: https://blog.thegamecracks.xyz/pi-programmatic-prompt/docs/how-to/setup-with-agent/index.md
-
-Write or edit the spec at <agent-dir>/programmatic-prompt.ts. Respect PI_CODING_AGENT_DIR when it is set; otherwise use ~/.pi/agent. Preserve behavior I did not ask to change. I want my system prompt to:
-1. Skip the <docs> section.
-2. Omit <location> tags in skills.
-3. Correct the paragraph under <skills> to suggest the skill tool for loading a skill's file, and to use the read tool after resolving relative paths.
-Everything else can be preserved as-is.
-```
-
-Run `/programmatic-prompt echo` in Pi and choose **Send to agent** to let the
-agent compare the preview with your requirements. When the preview looks right,
-run `/reload` to apply it. See
-[Set up a prompt spec with your agent](docs/how-to/setup-with-agent.md) for the
-full workflow.
-
-If you'd rather write the spec yourself, create
-`<agent-dir>/programmatic-prompt.ts` from the snippet at the top of this page,
-then run `/reload` in Pi.
-
 ## How it works
 
 On the first turn of an extension runtime, the extension captures Pi's prompt
