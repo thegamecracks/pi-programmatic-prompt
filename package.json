@@ -9,9 +9,10 @@
   "bugs": {
     "url": "https://github.com/thegamecracks/pi-programmatic-prompt/issues"
   },
+  "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/thegamecracks/pi-programmatic-prompt.git"
+    "url": "git+https://github.com/thegamecracks/pi-programmatic-prompt.git"
   },
   "bin": {
     "programmatic-prompt": "./src/cli.ts"
@@ -20,9 +21,9 @@
     "src",
     "docs",
     "!docs/_build",
+    "CHANGELOG.md",
     "README.md",
-    "GLOSSARY.md",
-    "AGENTS.md"
+    "GLOSSARY.md"
   ],
   "type": "module",
   "exports": {
