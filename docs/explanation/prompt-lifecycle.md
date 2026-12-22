@@ -19,6 +19,21 @@ previous runtime. The session cache owns the once-per-runtime error delivery:
 only the first resolution returns a failure diagnostic to the extension adapter,
 which forwards it to Pi's user notification once.
 
+## How specs and helper modules are loaded
+
+Each runtime evaluates the spec with a fresh dynamic import. The resolver
+appends a unique query string to the spec URL, which bypasses Bun's module cache
+for `programmatic-prompt.ts`. The default export is awaited, so a spec can
+return a string directly or a promise of one.
+
+Bun still caches the spec's imports under their own URLs. Editing a relative
+helper module therefore does not change the next runtime's prompt after
+`/reload`; restarting the Pi process clears the cache. This is tracked in
+[issue #2](https://github.com/thegamecracks/pi-programmatic-prompt/issues/2),
+and
+[Use async specs and helper modules](../how-to/use-async-specs-and-helpers.md)
+shows the workflow.
+
 ## Why the prompt is authored at the extension layer
 
 Pi's `before_agent_start` hook receives the chained system prompt from earlier

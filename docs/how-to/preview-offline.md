@@ -32,6 +32,10 @@ Then run:
 bun src/cli.ts preview path/to/your-snapshot.json
 ```
 
+The CLI imports the spec in a fresh Bun process, so edits to the spec and any
+helper modules are picked up on every run. See
+[Use async specs and helper modules](use-async-specs-and-helpers.md).
+
 ## Handle spec errors
 
 A failing spec still prints the fallback base prompt to stdout. The error goes
@@ -42,7 +46,8 @@ bun src/cli.ts preview examples/snapshot.json >prompt.txt
 ```
 
 Fix the spec and run the command again. Validation errors from a malformed
-fixture print only to stderr and also exit nonzero.
+fixture print only to stderr and also exit nonzero. For live Pi failures, see
+[Troubleshoot a prompt spec in Pi](troubleshoot-live-spec.md).
 
 For the full argument and exit behaviour, see the
 [preview CLI reference](../reference/cli.md). For the fields in a fixture, see

@@ -42,4 +42,6 @@ question. The reply should follow the spec.
 
 If the extension is missing or the spec fails, Pi notifies you in the session
 and mentions `/reload` in the message. Check that the spec default-exports a
-function and returns a string, `undefined`, or `null`, then reload again.
+function and returns a string, `undefined`, or `null`, then reload again. For
+symptom-by-symptom fixes, see
+[Troubleshoot a prompt spec in Pi](troubleshoot-live-spec.md).

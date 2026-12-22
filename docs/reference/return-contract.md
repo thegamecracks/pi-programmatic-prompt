@@ -2,7 +2,10 @@
 
 The spec module at `<agent-dir>/programmatic-prompt.ts` default-exports a
 function that receives a [prompt snapshot](prompt-snapshot.md) and returns the
-authored prompt, either directly or as a promise.
+authored prompt, either directly or as a promise. The extension awaits the
+result before fixing the session prompt. For runnable examples of async specs
+and helper modules, see
+[Use async specs and helper modules](../how-to/use-async-specs-and-helpers.md).
 
 ## Spec results
 
@@ -34,7 +37,9 @@ a `/reload` hint. Later turns in that runtime reuse the frozen prompt without
 repeating the notification or retrying the spec.
 
 Spec error messages start with the spec path unless the thrown message already
-includes it. A wrong return type reports the type it received.
+includes it. A wrong return type reports the type it received. For live symptoms
+and recovery steps, see
+[Troubleshoot a prompt spec in Pi](../how-to/troubleshoot-live-spec.md).
 
 ## Prompt ownership
 
