@@ -23,6 +23,7 @@ and docs builds with the commands in
   `@throws` tags where TypeDoc records them; tests are exempt.
 - `bunfig.toml` ([docs](https://bun.com/docs/runtime/bunfig.md)) configures the
   formatter, linter, test coverage, and install policy.
+- Add notable user-facing changes under `## [Unreleased]` in `CHANGELOG.md`.
 - **Editing docs or API docstrings**: see
   [`docs/contributing/zensical.md`](docs/contributing/zensical.md). Build and
   validate with `./scripts/docs.sh build --clean --strict`; TypeDoc generates
