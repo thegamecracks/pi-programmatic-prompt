@@ -1,0 +1,5 @@
+{
+  "description": "Leave the prompt unchanged when asked to remove a section that is absent.",
+  "request": "Remove the <addendum> section from the system prompt.",
+  "fixture": "no-addendum.json"
+}

@@ -1,0 +1,5 @@
+{
+  "description": "Author a fresh prompt spec from a multi-part request: remove docs, drop skill locations, and update the skills instructions.",
+  "request": "I want my system prompt to:\n1. Skip the <docs> section.\n2. Omit <location> tags in skills.\n3. Correct the paragraph under <skills> to suggest the skill tool for loading a skill's file, and to use the read tool after resolving relative paths.\nEverything else can be preserved as-is.",
+  "fixture": "standard.json"
+}

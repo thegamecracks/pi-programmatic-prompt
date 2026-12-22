@@ -1,0 +1,5 @@
+{
+  "description": "Rebuild the available_skills section from snapshot.options.skills and remove the docs section.",
+  "request": "Rebuild the <available_skills> section from snapshot.options.skills so it lists each skill's name and description, and remove the <docs> section. Preserve everything else.",
+  "fixture": "stale-skills.json"
+}

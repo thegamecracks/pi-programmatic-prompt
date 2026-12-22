@@ -1,0 +1,50 @@
+{
+  "basePrompt": "You are a coding assistant.\n\n<tools>\n- read: Read a file.\n- bash: Run a command.\n- skill: Load a skill.\n</tools>\n\n<rules>\n- Use read for files.\n- Be concise.\n- Follow AGENTS.md.\n</rules>\n\n<docs>\nPi documentation is long and verbose.\n- Read only when asked.\n</docs>\n\n<addendum>\nKeep changes focused.\n</addendum>\n\nThe following skills provide specialized instructions for specific tasks.\nUse the read tool to load a skill's file when the task matches its description.\nResolve relative paths against the skill's directory (parent of SKILL.md). Use absolute paths in tool calls.\n\n<available_skills>\n  <skill>\n    <name>legacy-one</name>\n    <description>Old stale skill one.</description>\n    <location>/root/.pi/agent/skills/legacy-one/SKILL.md</location>\n  </skill>\n  <skill>\n    <name>legacy-two</name>\n    <description>Old stale skill two.</description>\n    <location>/root/.pi/agent/skills/legacy-two/SKILL.md</location>\n  </skill>\n</available_skills>",
+  "agentDir": "/root/.pi/agent",
+  "options": {
+    "selectedTools": ["read", "bash", "skill"],
+    "hiddenTools": [],
+    "toolSnippets": {
+      "read": "Read a file.",
+      "bash": "Run a command.",
+      "skill": "Load a skill."
+    },
+    "toolGuidelines": {
+      "read": ["Use read for files."],
+      "bash": ["Use bash for shell work."]
+    },
+    "promptGuidelines": ["Be concise.", "Follow AGENTS.md."],
+    "appendSystemPrompt": "Keep changes focused.",
+    "sections": {},
+    "cwd": "/app",
+    "contextFiles": [],
+    "skills": [
+      {
+        "name": "review",
+        "description": "Review a pull request.",
+        "filePath": "/root/.pi/agent/skills/review/SKILL.md",
+        "baseDir": "/root/.pi/agent/skills/review",
+        "sourceInfo": {
+          "path": "/root/.pi/agent/skills/review/SKILL.md",
+          "source": "user",
+          "scope": "user",
+          "origin": "top-level"
+        },
+        "disableModelInvocation": false
+      },
+      {
+        "name": "deploy",
+        "description": "Deploy the current branch.",
+        "filePath": "/root/.pi/agent/skills/deploy/SKILL.md",
+        "baseDir": "/root/.pi/agent/skills/deploy",
+        "sourceInfo": {
+          "path": "/root/.pi/agent/skills/deploy/SKILL.md",
+          "source": "user",
+          "scope": "user",
+          "origin": "top-level"
+        },
+        "disableModelInvocation": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "description": "Edit an existing prompt spec while preserving its unrelated custom behavior.",
+  "request": "Also remove the <addendum> section. Preserve all the other custom behavior already in my spec.",
+  "fixture": "standard.json"
+}
