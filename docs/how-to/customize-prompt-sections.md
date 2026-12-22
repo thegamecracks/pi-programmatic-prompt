@@ -5,13 +5,12 @@ blocks, or by rebuilding a section from structured snapshot options.
 
 We recommend having your Pi agent write these changes from your requirements.
 See [Set up a prompt spec with your agent](setup-with-agent.md) for the request
-template, and the [example spec](../examples/programmatic-prompt.ts) for a
+template, and the [example spec](../examples/programmatic-prompt.md) for a
 working reference.
 
 ## Start from the example spec
 
-The docs include
-[`examples/programmatic-prompt.ts`](../examples/programmatic-prompt.ts), which
+The docs include the [example spec](../examples/programmatic-prompt.md), which
 demonstrates three changes against the example fixture:
 
 - removes the `<docs>` block;

@@ -24,7 +24,7 @@ agent direct links to the documentation it needs:
 - [Customize prompt sections](customize-prompt-sections.md): splitting tag
   blocks, the `takeTag()` helper, and rebuilding sections from structured
   options.
-- [Example spec](../examples/programmatic-prompt.ts): complete working spec that
+- [Example spec](../examples/programmatic-prompt.md): complete working spec that
   removes `<docs>`, reorders blocks, and rebuilds `<available_skills>`.
 - [Check a prompt spec live](capture-and-check-live-prompt.md):
   `/programmatic-prompt check` and `/programmatic-prompt echo` previews.
@@ -67,7 +67,7 @@ Everything else can be preserved as-is.
 Adapt the list to your own requirements. For changes that rebuild sections from
 structured data, point your agent to
 [Customize prompt sections](customize-prompt-sections.md) and the
-[example spec](../examples/programmatic-prompt.ts).
+[example spec](../examples/programmatic-prompt.md).
 
 ## What the example changes
 

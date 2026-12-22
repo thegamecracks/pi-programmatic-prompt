@@ -63,4 +63,5 @@ slash command, live session harness, CLI, test harness, or example specs.
   means pass through Pi's base prompt.
 - Strictest typechecking catches unannotated parameters in example specs too,
   because `docs/examples/*.ts` are included in the root tsconfig. Keep examples
-  type-correct or exclude them deliberately.
+  type-correct or exclude them deliberately, and update the matching `.md`
+  wrapper in `docs/examples/` when changing an example file.

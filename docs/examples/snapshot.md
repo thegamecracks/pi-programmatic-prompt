@@ -1,3 +1,10 @@
+# Example snapshot fixture
+
+Saved prompt snapshot fixture for previewing the
+[example prompt spec](programmatic-prompt.md) offline. Its `agentDir` points at
+`docs/examples`, where the example spec lives.
+
+```json
 {
   "basePrompt": "You are a coding assistant.\n\n<tools>\n- read: Read a file.\n- bash: Run a command.\n</tools>\n\n<rules>\n- Use read for files.\n- Be concise.\n</rules>\n\n<docs>\nPi documentation is long and verbose.\n</docs>\n\n<addendum>\nKeep changes focused.\n</addendum>\n\n<available_skills>\n<skill name=\"old\" description=\"stale description\"/>\n</available_skills>",
   "agentDir": "./docs/examples",
@@ -34,3 +41,4 @@
     ]
   }
 }
+```

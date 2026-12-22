@@ -11,6 +11,10 @@ From the repository root, run:
 bun src/cli.ts preview docs/examples/snapshot.json
 ```
 
+The example files are also rendered in the docs as the
+[example snapshot fixture](../examples/snapshot.md) and
+[example prompt spec](../examples/programmatic-prompt.md).
+
 The CLI reads and validates the fixture, resolves the spec at
 `<snapshot.agentDir>/programmatic-prompt.ts`, and prints the resulting prompt to
 stdout. To save a real snapshot from the live prompt layers instead of writing a
