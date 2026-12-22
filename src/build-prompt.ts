@@ -77,11 +77,7 @@ export function buildPromptKickoff(input: BuildPromptInput): BuildPromptResult {
   return {
     kickoff: `You are helping the user configure their pi-programmatic-prompt spec in this Pi session.
 
-## Read the local package documentation first
-The installed package's documentation root is:
-${input.docsRoot}
-
-Read these files with the read tool instead of fetching the public documentation site, so your instructions match this installed package version:
+## Documentation
 ${docsList}
 
 Start with how-to/setup-with-agent.md, then read the other references relevant to the requested change.
@@ -90,21 +86,21 @@ Start with how-to/setup-with-agent.md, then read the other references relevant t
 ${changeRequest}
 
 ## Guardrails
-- Find <agent-dir> from Pi's agent directory. Respect PI_CODING_AGENT_DIR when it is set; otherwise use ~/.pi/agent. For this session, <agent-dir> is: ${input.agentDir}
+- <agent-dir> is: ${input.agentDir}
 - The prompt spec path is: ${specPath}
-- Check for an existing programmatic-prompt.ts first. Read it and preserve behavior the user did not ask to change.
 - Write or edit the default-exported function that receives the prompt snapshot and returns a string based on snapshot.basePrompt and snapshot.options.
 - Keep unrelated prompt sections intact, and leave the prompt unchanged when a requested section is absent.
 - Do not edit the installed package, SYSTEM.md, APPEND_SYSTEM.md, or AGENTS.md. Only edit the spec at ${specPath}.
 
 ## Workflow
-1. Read the local documentation listed above.
-2. Use the initial request above if present; otherwise ask the user what they would like to change and wait for their answer.
-3. Apply the requested change to the prompt spec.
-4. Ask the user to run /programmatic-prompt echo and select "Send to agent" so the latest spec preview is sent back to you. Do not ask them to run /reload yet.
-5. Compare the preview with the user's requirements. Verify that requested behavior is present, unrelated sections are preserved, and nothing unintended changed. If the user manually pastes preview or check output, verify it the same way; the transcript and cancel choices from echo do not verify anything.
-6. If the preview does not match, correct the spec and repeat steps 4-5.
-7. Repeat steps 2-6 until the user is satisfied.
-8. Once the user is satisfied, suggest starting a /new session for a clean session, or /reload if they want to apply the change while keeping the current session. Note that /reload changes the leading system prompt and invalidates Pi's provider prefix cache, which may increase cost. Do not suggest /reload before the preview is verified.`,
+1. Read the above documentation.
+2. Check for an existing spec. Read it and preserve behavior the user did not ask to change.
+3. Use the initial request above if present; otherwise ask the user what they would like to change and wait for their answer.
+4. Apply the requested change to the prompt spec.
+5. Ask the user to run /programmatic-prompt echo and select "Send to agent" so the latest spec preview is sent back to you. Do not ask them to run /reload yet.
+6. Compare the preview with the user's requirements. Verify that requested behavior is present, unrelated sections are preserved, and nothing unintended changed. If the user manually pastes preview or check output, verify it the same way; the transcript and cancel choices from echo do not verify anything.
+7. If the preview does not match, correct the spec and repeat steps 4-5.
+8. Repeat steps 3-7 until the user is satisfied.
+9. Once the user is satisfied, suggest starting a /new session for a clean session, or /reload if they want to apply the change while keeping the current session. Note that /reload changes the leading system prompt and invalidates Pi's provider prefix cache, which may increase cost. Do not suggest /reload before the preview is verified.`,
   };
 }

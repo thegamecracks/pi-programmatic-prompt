@@ -191,7 +191,7 @@ describe("programmatic-prompt build command", () => {
     for (const doc of REQUIRED_DOCS) {
       assert.ok(kickoff.includes(join(DOCS_ROOT, doc)));
     }
-    assert.match(kickoff, /PI_CODING_AGENT_DIR/);
+    assert.match(kickoff, /<agent-dir> is: \/tmp\/agent/);
     assert.ok(kickoff.includes("/tmp/agent/programmatic-prompt.ts"));
     assert.match(kickoff, /\/programmatic-prompt echo/);
     assert.match(kickoff, /Send to agent/);
