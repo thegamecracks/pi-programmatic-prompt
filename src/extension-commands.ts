@@ -11,7 +11,7 @@ import type {
 import { fuzzyFilter } from "@earendil-works/pi-tui";
 
 import { buildPromptKickoff, packageDocsRoot } from "./build-prompt.ts";
-import { promptSpecPath, resolvePromptSpec } from "./prompt-session.ts";
+import { type ActivePromptState, previewPrompt, type PreviewSession } from "./prompt-preview.ts";
 import { createPromptSnapshot, type PromptSnapshot } from "./prompt-snapshot.ts";
 
 /** TUI-only session entry type for an expandable latest-spec preview. */
@@ -49,7 +49,7 @@ export interface CommandHooks {
    *
    * @returns The active session prompt state.
    */
-  getActivePrompt(): { readonly resolved: boolean; readonly prompt?: string };
+  getActivePrompt(): ActivePromptState;
 }
 
 /** Data rendered by the latest-spec preview entry. */
@@ -146,27 +146,25 @@ function snapshotFromCommandContext(
  * @param hooks Extension snapshot state.
  * @param ctx Live command context used before the first turn.
  * @param agentDir Pi agent config directory used to resolve the spec path.
- * @returns The latest snapshot and its fresh resolution.
+ * @returns The latest snapshot and its structured preview.
  */
 async function resolveLatest(hooks: CommandHooks, ctx: ExtensionCommandContext, agentDir: string) {
   const snapshot = hooks.getLatestSnapshot() ?? snapshotFromCommandContext(ctx, agentDir);
-  const resolution = await resolvePromptSpec(snapshot);
-  return { snapshot, resolution };
+  const preview = await previewPrompt({ snapshot, active: hooks.getActivePrompt() });
+  return { snapshot, preview };
 }
 
 /**
  * Describe how the preview compares to the prompt fixed on the active runtime.
  *
- * @param hooks Extension session state.
- * @param previewPrompt Prompt the latest spec would produce.
+ * @param session Structured comparison from the preview.
  * @returns A human-readable comparison used by the check command.
  */
-function compareToActive(hooks: CommandHooks, previewPrompt: string): string {
-  const active = hooks.getActivePrompt();
-  if (!active.resolved || active.prompt === undefined) {
+function formatSessionComparison(session: PreviewSession): string {
+  if (session.kind === "unresolved") {
     return "not resolved yet — the next turn applies the latest spec";
   }
-  return previewPrompt === active.prompt
+  return session.kind === "matches"
     ? "matches the active session prompt"
     : "differs from the active session prompt — run /reload to apply";
 }
@@ -227,47 +225,45 @@ export function registerProgrammaticPromptCommand(
         return;
       }
 
-      const { snapshot, resolution } = await resolveLatest(hooks, ctx, agentDir);
-      const previewPrompt = resolution.prompt ?? snapshot.basePrompt;
-      const specPath = promptSpecPath(snapshot.agentDir);
+      const { preview } = await resolveLatest(hooks, ctx, agentDir);
 
       if (subcommand === "check") {
         const result =
-          resolution.error !== undefined
-            ? `error: ${resolution.error.message}`
-            : resolution.prompt === undefined
+          preview.status.kind === "error"
+            ? `error: ${preview.status.error.message}`
+            : preview.status.kind === "no-override"
               ? "no override (missing spec or pass-through)"
-              : `authored prompt (${resolution.prompt.length} chars)`;
+              : `authored prompt (${preview.status.prompt.length} chars)`;
         ctx.ui.notify(
           [
             "Programmatic prompt preview",
-            `Spec: ${specPath}`,
+            `Spec: ${preview.specPath}`,
             `Result: ${result}`,
-            `Session: ${compareToActive(hooks, previewPrompt)}`,
+            `Session: ${formatSessionComparison(preview.session)}`,
           ].join("\n"),
-          resolution.error === undefined ? "info" : "error",
+          preview.status.kind === "error" ? "error" : "info",
         );
         return;
       }
 
       if (subcommand === "echo") {
-        if (resolution.error !== undefined) {
-          ctx.ui.notify(resolution.error.message, "error");
+        if (preview.status.kind === "error") {
+          ctx.ui.notify(preview.status.error.message, "error");
           return;
         }
 
-        const choice = await ctx.ui.select(`Latest spec preview (${previewPrompt.length} chars)`, [
+        const choice = await ctx.ui.select(`Latest spec preview (${preview.prompt.length} chars)`, [
           "Show in transcript (collapsed)",
           "Send to agent",
           "Cancel",
         ]);
         if (choice === "Show in transcript (collapsed)") {
-          pi.appendEntry(PREVIEW_ENTRY_TYPE, { content: previewPrompt });
+          pi.appendEntry(PREVIEW_ENTRY_TYPE, { content: preview.prompt });
           ctx.ui.notify("Latest spec preview added to the transcript.", "info");
           return;
         }
         if (choice === "Send to agent") {
-          pi.sendUserMessage(previewPrompt);
+          pi.sendUserMessage(preview.prompt);
           ctx.ui.notify("Latest spec preview sent to the agent.", "info");
         }
         return;
