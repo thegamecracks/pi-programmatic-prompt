@@ -28,7 +28,7 @@ const SUBCOMMANDS = [
   },
   {
     name: "echo",
-    description: "Preview the latest spec and show it in the transcript or send it to the agent",
+    description: "Preview the latest spec and append it to the transcript for debugging",
   },
   {
     name: "build",
@@ -262,20 +262,8 @@ export function registerProgrammaticPromptCommand(
           return;
         }
 
-        const choice = await ctx.ui.select(`Latest spec preview (${preview.prompt.length} chars)`, [
-          "Show in transcript (collapsed)",
-          "Send to agent",
-          "Cancel",
-        ]);
-        if (choice === "Show in transcript (collapsed)") {
-          pi.appendEntry(PREVIEW_ENTRY_TYPE, { content: preview.prompt });
-          ctx.ui.notify("Latest spec preview added to the transcript.", "info");
-          return;
-        }
-        if (choice === "Send to agent") {
-          pi.sendUserMessage(preview.prompt);
-          ctx.ui.notify("Latest spec preview sent to the agent.", "info");
-        }
+        pi.appendEntry(PREVIEW_ENTRY_TYPE, { content: preview.prompt });
+        ctx.ui.notify("Latest spec preview added to the transcript.", "info");
         return;
       }
 

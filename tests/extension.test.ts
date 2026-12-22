@@ -46,7 +46,6 @@ interface Harness {
   cwd: string;
   session: AgentSession;
   notifications: Notification[];
-  selections: Array<string | undefined>;
   prompts: string[];
   specPath: string;
   sendPrompt(text: string): Promise<string>;
@@ -90,16 +89,10 @@ export default createProgrammaticPromptExtension({ activateBuildTool: true });
   return { agentDir, cwd, specPath };
 }
 
-function makeUI(
-  notifications: Notification[],
-  selections: Array<string | undefined>,
-): ExtensionUIContext {
+function makeUI(notifications: Notification[]): ExtensionUIContext {
   return {
     notify(message: string, type?: "info" | "warning" | "error") {
       notifications.push({ message, type });
-    },
-    select(_title: string, _options: string[]): Promise<string | undefined> {
-      return Promise.resolve(selections.shift());
     },
   } as unknown as ExtensionUIContext;
 }
@@ -164,15 +157,13 @@ async function openHarness(
   sessionRef.current = session;
 
   const notifications: Notification[] = [];
-  const selections: Array<string | undefined> = [];
-  await session.bindExtensions({ uiContext: makeUI(notifications, selections) });
+  await session.bindExtensions({ uiContext: makeUI(notifications) });
 
   return {
     agentDir: fixture.agentDir,
     cwd: fixture.cwd,
     session,
     notifications,
-    selections,
     prompts,
     specPath: fixture.specPath,
     async runCommand(text: string): Promise<void> {
@@ -493,7 +484,6 @@ describe("programmatic-prompt slash command", () => {
     try {
       assert.equal(await harness.sendPrompt("first"), "ONE");
       writeFileSync(harness.specPath, `export default () => "TWO";`);
-      harness.selections.push("Show in transcript (collapsed)");
       await harness.runCommand("/programmatic-prompt echo");
 
       const entry = harness.session.sessionManager
@@ -514,10 +504,8 @@ describe("programmatic-prompt slash command", () => {
     const fixture = makeFixture(`export default () => "ECHO PREVIEW";`);
     const harness = await openHarness(fixture);
     try {
-      harness.selections.push("Show in transcript (collapsed)");
       await harness.runCommand("/programmatic-prompt echo");
 
-      assert.equal(harness.selections.length, 0);
       assert.match(harness.notifications[0]?.message ?? "", /added to the transcript/);
       const entry = harness.session.sessionManager
         .getEntries()
@@ -534,30 +522,26 @@ describe("programmatic-prompt slash command", () => {
     }
   });
 
-  test("echo can send the preview to the agent", async () => {
-    const fixture = makeFixture(`export default () => "SEND PREVIEW";`);
-    const harness = await openHarness(fixture);
-    try {
-      harness.selections.push("Send to agent");
-      await harness.runCommand("/programmatic-prompt echo");
-      assert.match(harness.notifications[0]?.message ?? "", /sent to the agent/);
-    } finally {
-      harness.dispose();
-    }
-  });
-
-  test("echo cancels without adding an entry and reports spec errors", async () => {
+  test("echo reports spec errors without adding an entry", async () => {
     const fixture = makeFixture(`export default () => "CANCELLED";`);
     const harness = await openHarness(fixture);
     try {
-      harness.selections.push("Cancel");
       await harness.runCommand("/programmatic-prompt echo");
-      assert.equal(harness.notifications.length, 0);
+      assert.equal(harness.notifications[0]?.type, "info");
 
+      const before = harness.session.sessionManager.getEntries().length;
       writeFileSync(harness.specPath, `export default () => { throw new Error("echo boom"); };`);
       await harness.runCommand("/programmatic-prompt echo");
-      assert.equal(harness.notifications[0]?.type, "error");
-      assert.match(harness.notifications[0]?.message ?? "", /echo boom/);
+      assert.equal(harness.notifications[1]?.type, "error");
+      assert.match(harness.notifications[1]?.message ?? "", /echo boom/);
+      const previewEntries = harness.session.sessionManager
+        .getEntries()
+        .slice(before)
+        .filter(
+          (candidate) =>
+            candidate.type === "custom" && candidate.customType === "programmatic-prompt-preview",
+        );
+      assert.deepEqual(previewEntries, []);
     } finally {
       harness.dispose();
     }
