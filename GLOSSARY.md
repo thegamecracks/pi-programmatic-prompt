@@ -30,3 +30,7 @@ final prompt
 turn of an extension runtime: an optional **session prompt** override, absent
 when the extension should pass through the **base prompt**. It also carries a
 failure diagnostic, delivered only on that first resolution.
+
+**Prompt preview**: A fresh resolution of the latest **prompt spec** file used
+by `/programmatic-prompt check`, `/programmatic-prompt echo`, and the CLI. A
+preview does not change the **session prompt**; `/reload` applies it.

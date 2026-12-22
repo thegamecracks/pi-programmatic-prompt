@@ -13,7 +13,9 @@ bun src/cli.ts preview examples/snapshot.json
 
 The CLI reads and validates the fixture, resolves the spec at
 `<snapshot.agentDir>/programmatic-prompt.ts`, and prints the resulting prompt to
-stdout.
+stdout. To save a real snapshot from the live prompt layers instead of writing a
+fixture by hand, see
+[Capture a snapshot fixture](capture-and-check-live-prompt.md#capture-a-snapshot-fixture).
 
 ## Preview your own spec
 

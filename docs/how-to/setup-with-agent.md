@@ -62,16 +62,23 @@ and changes three things:
 
 ## Verify the result
 
-TODO: Fill in agent-run verification steps once
-[issue #1](https://github.com/thegamecracks/pi-programmatic-prompt/issues/1)
-adds a built-in way to capture or check the live prompt.
+Ask the agent to verify its spec without reloading first. In Pi, run:
 
-Until then, run `/reload` in Pi to apply the spec to the current session.
-Reloading replaces the session's system prompt and invalidates Pi's provider
-prefix cache, as does editing other Pi-native prompt inputs such as `SYSTEM.md`.
-Start a fresh session if you want to check the result without changing the
-current session.
+```text
+/programmatic-prompt echo
+```
 
-If you have a local checkout, you can also run the optional
-[offline preview](preview-offline.md) against a snapshot fixture before
-reloading.
+Choose **Send to agent**. The agent receives a preview of the latest spec file
+and can compare it with your requirements. Run `/programmatic-prompt check` for
+a short status, including whether the preview differs from the active session
+prompt. Both commands re-read the spec from disk and leave the current session
+prompt alone.
+
+When the preview looks right, run `/reload` to apply it. Reloading replaces the
+session's system prompt and invalidates Pi's provider prefix cache, as does
+editing other Pi-native prompt inputs such as `SYSTEM.md`. Start a fresh session
+if you want to avoid changing the current one.
+
+If you have a local checkout, you can also use the
+[live prompt CLI](capture-and-check-live-prompt.md#inspect-prompt-layers-from-a-checkout)
+or the [offline preview](preview-offline.md) against a snapshot fixture.

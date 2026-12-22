@@ -37,8 +37,9 @@ Rendered documentation lives at
 - [Write your first prompt spec](docs/tutorials/first-prompt-spec.md): install
   the package, author a spec, reload it in Pi, and preview it offline.
 - [How-to guides](docs/how-to/install-in-pi.md): install the package, preview
-  specs offline, set up a prompt spec with your agent, rewrite prompt sections,
-  use async specs and helper modules, and troubleshoot live failures.
+  specs offline, check a live spec before reloading, set up a prompt spec with
+  your agent, rewrite prompt sections, use async specs and helper modules, and
+  troubleshoot live failures.
 - [Reference](docs/reference/prompt-snapshot.md): the prompt snapshot fields,
   spec return contract, preview CLI, and [glossary](GLOSSARY.md).
 - [Explanation](docs/explanation/prompt-lifecycle.md): how extension runtimes,

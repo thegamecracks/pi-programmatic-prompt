@@ -7,6 +7,10 @@ fixture and CLI failures, see [Preview a spec offline](preview-offline.md).
 
 - Confirm the package is installed and active. See
   [Install the package in Pi](install-in-pi.md).
+- Run `/programmatic-prompt check` to preview the latest spec file. If it
+  differs from the active session prompt, run `/reload` to apply it. Use
+  `/programmatic-prompt echo` to send the preview to the agent. See
+  [Check a prompt spec live](capture-and-check-live-prompt.md).
 - Confirm the spec exists at `<agent-dir>/programmatic-prompt.ts`. If you set
   `PI_CODING_AGENT_DIR`, use that agent directory. A missing spec is silent: the
   extension returns no override and Pi uses its normal prompt.
@@ -65,6 +69,6 @@ the live session you are comparing against.
 - An error on stderr together with the fallback base prompt on stdout and exit
   code 1 means the fixture is valid but the spec failed. Fix the spec as you
   would for a live session; see the
-  [preview CLI reference](../reference/cli.md#exit-status-and-streams).
+  [preview CLI reference](../reference/cli.md#behaviour-and-exit-status).
 - The fixture `agentDir` is used as given. Prefer an absolute path over `~` or a
   relative path so the CLI runs the spec you expect.

@@ -24,6 +24,10 @@ previous runtime. The session cache owns the once-per-runtime error delivery:
 only the first resolution returns a failure diagnostic to the extension adapter,
 which forwards it to Pi's user notification once.
 
+`/programmatic-prompt check` and `/programmatic-prompt echo` use a separate
+stateless resolution, so they preview the latest spec file without changing the
+fixed session prompt. Run `/reload` when you want Pi to use the preview.
+
 ## How specs and helper modules are loaded
 
 Each runtime evaluates the spec with a fresh dynamic import. The resolver

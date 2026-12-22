@@ -3,7 +3,8 @@
 A prompt snapshot is the deep-frozen, plain-data input passed to the default
 export of `<agent-dir>/programmatic-prompt.ts`. The extension builds it from
 Pi's `before_agent_start` event on the first turn of an extension runtime; the
-preview CLI builds it from a saved fixture.
+preview CLI builds it from a saved fixture, and the capture CLI saves the
+snapshot the extension received.
 
 The contract is declared in `src/prompt-snapshot.ts` and re-exported from
 `src/index.ts`.

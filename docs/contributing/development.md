@@ -19,6 +19,11 @@ bun run fmt:check
 bun run lint
 ```
 
+`bun test` runs the unit and integration tests. The CLI integration tests spawn
+`bun src/cli.ts` against temporary Pi agent directories with an intercepted
+transport, so they run without network access. For the command syntax, see the
+[prompt CLI reference](../reference/cli.md).
+
 `bun check` is Bun's native TypeScript typechecker, run with `-p tsconfig.json`.
 `bun fmt` and `bun lint` are Bun's native formatter and linter. `bun lint` loads
 `eslint-plugin-jsdoc` from `bunfig.toml` and requires JSDoc on modules,
