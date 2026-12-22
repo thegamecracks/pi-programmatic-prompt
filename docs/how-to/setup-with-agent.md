@@ -1,7 +1,8 @@
 # Set up a prompt spec with your agent
 
 Have your Pi agent write `<agent-dir>/programmatic-prompt.ts` from your
-requirements. You install the package; your agent creates or edits the spec.
+requirements. This is the recommended way to use pi-programmatic-prompt: you
+install the package, then describe the prompt changes you want.
 
 ## Install the package
 
@@ -11,6 +12,27 @@ commands.
 
 Restart Pi or run `/reload` after installing so Pi loads the extension. An
 active extension with no spec is inert and leaves Pi's normal prompt in place.
+
+## Context for your agent
+
+The request below links to the Markdown version of this guide, which gives your
+agent direct links to the documentation it needs:
+
+- [Prompt snapshot reference](../reference/prompt-snapshot.md): snapshot fields
+  and the `basePrompt`/`options` split.
+- [Return contract](../reference/return-contract.md): accepted return values,
+  pass-through behavior, and errors.
+- [Customize prompt sections](customize-prompt-sections.md): splitting tag
+  blocks, the `takeTag()` helper, and rebuilding sections from structured
+  options.
+- [Example spec](../../examples/programmatic-prompt.ts): complete working spec
+  that removes `<docs>`, reorders blocks, and rebuilds `<available_skills>`.
+- [Check a prompt spec live](capture-and-check-live-prompt.md):
+  `/programmatic-prompt check` and `/programmatic-prompt echo` previews.
+- [Preview a spec offline](preview-offline.md): CLI fixture preview from a
+  checkout.
+- [Troubleshoot a prompt spec in Pi](troubleshoot-live-spec.md):
+  symptom-by-symptom fixes when the prompt does not change.
 
 ## What your agent should do
 
@@ -36,7 +58,9 @@ removes documentation, shortens skill listings, and directs agents to the
 `skill` tool:
 
 ```text
-Help me set up my pi-programmatic-prompt extension. I want my system prompt to:
+Help me configure my pi-programmatic-prompt spec. Read the agent setup guide first: https://blog.thegamecracks.xyz/pi-programmatic-prompt/docs/how-to/setup-with-agent/index.md
+
+Write or edit the spec at <agent-dir>/programmatic-prompt.ts. Respect PI_CODING_AGENT_DIR when it is set; otherwise use ~/.pi/agent. Preserve behavior I did not ask to change. I want my system prompt to:
 1. Skip the <docs> section.
 2. Omit <location> tags in skills.
 3. Correct the paragraph under <skills> to suggest the skill tool for loading a skill's file, and to use the read tool after resolving relative paths.
@@ -45,7 +69,8 @@ Everything else can be preserved as-is.
 
 Adapt the list to your own requirements. For changes that rebuild sections from
 structured data, point your agent to
-[Customize prompt sections](customize-prompt-sections.md).
+[Customize prompt sections](customize-prompt-sections.md) and the
+[example spec](../../examples/programmatic-prompt.ts).
 
 ## What the example changes
 

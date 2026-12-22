@@ -8,6 +8,11 @@ You need Pi installed, plus this repository checked out locally for the offline
 preview later. The steps assume your Pi agent directory is `~/.pi/agent`; if you
 set `PI_CODING_AGENT_DIR`, use that directory instead.
 
+You can skip the manual spec steps by having your Pi agent write the spec from
+your requirements. Install the package below, then follow
+[Set up a prompt spec with your agent](../how-to/setup-with-agent.md). The rest
+of this tutorial shows the manual workflow.
+
 ## Install the package
 
 Install the published package from npm:

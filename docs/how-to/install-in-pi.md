@@ -15,6 +15,10 @@ Pi reads the package's `pi.extensions` manifest and loads its extension entry
 point. After changing the spec or context files (`SYSTEM.md`,
 `APPEND_SYSTEM.md`, `AGENTS.md`), run `/reload` in Pi.
 
+Next, [set up a prompt spec with your agent](setup-with-agent.md) to write
+`<agent-dir>/programmatic-prompt.ts` from your requirements, or continue to
+verify the install with a hand-written spec below.
+
 ## Install from a local checkout
 
 From the directory that contains your `pi-programmatic-prompt` checkout, run:
@@ -46,6 +50,6 @@ function and returns a string, `undefined`, or `null`, then reload again. For
 symptom-by-symptom fixes, see
 [Troubleshoot a prompt spec in Pi](troubleshoot-live-spec.md).
 
-To have your Pi agent write the spec from your requirements instead of editing
-the file by hand, see
-[Set up a prompt spec with your agent](setup-with-agent.md).
+The recommended next step is to have your Pi agent write the spec from your
+requirements. See [Set up a prompt spec with your agent](setup-with-agent.md)
+for the request template and verification workflow.
