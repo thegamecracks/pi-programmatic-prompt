@@ -24,6 +24,10 @@ bun run lint
 transport, so they run without network access. For the command syntax, see the
 [prompt CLI reference](../reference/cli.md).
 
+Run the full `bun test` when you need a coverage result. Filtered runs such as
+`bun test tests/cli.test.ts` still apply the global coverage threshold and can
+exit 1 even when every selected test passed.
+
 `bun check` is Bun's native TypeScript typechecker, run with `-p tsconfig.json`.
 `bun fmt` and `bun lint` are Bun's native formatter and linter. `bun lint` loads
 `eslint-plugin-jsdoc` from `bunfig.toml` and requires JSDoc on modules,
