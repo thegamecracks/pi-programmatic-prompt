@@ -45,3 +45,7 @@ and mentions `/reload` in the message. Check that the spec default-exports a
 function and returns a string, `undefined`, or `null`, then reload again. For
 symptom-by-symptom fixes, see
 [Troubleshoot a prompt spec in Pi](troubleshoot-live-spec.md).
+
+To have your Pi agent write the spec from your requirements instead of editing
+the file by hand, see
+[Set up a prompt spec with your agent](setup-with-agent.md).

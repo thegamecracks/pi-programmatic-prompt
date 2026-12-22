@@ -27,6 +27,7 @@ nav = [
   { "How-to guides" = [
     { "Install the package in Pi" = "docs/how-to/install-in-pi.md" },
     { "Preview a spec offline" = "docs/how-to/preview-offline.md" },
+    { "Set up a prompt spec with your agent" = "docs/how-to/setup-with-agent.md" },
     { "Customize prompt sections" = "docs/how-to/customize-prompt-sections.md" },
     { "Use async specs and helper modules" = "docs/how-to/use-async-specs-and-helpers.md" },
     { "Troubleshoot a prompt spec in Pi" = "docs/how-to/troubleshoot-live-spec.md" },
@@ -111,7 +112,7 @@ markdown_description = "Documentation for pi-programmatic-prompt, a Pi package t
 "Overview" = [{ "README.md" = "Project summary, quick start, and documentation links" }]
 "Tutorials" = [{ "docs/tutorials/*.md" = "Guided lessons for learning the package" }]
 "How-to guides" = [
-  { "docs/how-to/*.md" = "Task-focused guides for installing, previewing, customizing, and troubleshooting specs" },
+  { "docs/how-to/*.md" = "Task-focused guides for installing, previewing, customizing, and troubleshooting specs, including agent-assisted setup" },
 ]
 "Reference" = [
   { "docs/reference/prompt-snapshot.md" = "Prompt snapshot fields and validation" },

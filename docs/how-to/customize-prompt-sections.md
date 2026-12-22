@@ -3,6 +3,9 @@
 Rewrite the chained prompt in a spec by splitting or replacing its named tag
 blocks, or by rebuilding a section from structured snapshot options.
 
+To have your Pi agent write these changes from your requirements, see
+[Set up a prompt spec with your agent](setup-with-agent.md).
+
 ## Start from the example spec
 
 The repository includes

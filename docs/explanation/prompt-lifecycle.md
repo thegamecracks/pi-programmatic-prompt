@@ -13,6 +13,11 @@ prompt cache. That is why editing `programmatic-prompt.ts` or context files
 requires `/reload`: a changed file on disk does not reach a runtime that already
 resolved its prompt.
 
+Reloading changes the session's system prompt, which invalidates the provider's
+prefix cache. The same applies to other Pi-native prompt inputs such as
+`SYSTEM.md`. The runtime-scoped cache only keeps the prompt byte-stable between
+turns without a reload.
+
 The resolver also busts Bun's dynamic import cache on every spec import, so a
 new runtime reads the edited file instead of a module cached by URL from the
 previous runtime. The session cache owns the once-per-runtime error delivery:

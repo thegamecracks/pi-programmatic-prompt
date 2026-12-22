@@ -30,7 +30,9 @@ export default function (snapshot) {
 ```
 
 The file default-exports a function. Pi calls it with a snapshot of the base
-prompt, and whatever string it returns becomes the session prompt.
+prompt, and whatever string it returns becomes the session prompt. To have your
+Pi agent write this file from your requirements instead, see
+[Set up a prompt spec with your agent](../how-to/setup-with-agent.md).
 
 ## Reload the spec in Pi
 
@@ -83,4 +85,6 @@ previewed it offline. Next, read the
 [prompt snapshot reference](../reference/prompt-snapshot.md) for the full set of
 fields available to a spec, or the
 [prompt lifecycle explanation](../explanation/prompt-lifecycle.md) for why the
-prompt stays fixed between reloads.
+prompt stays fixed between reloads. You can also
+[set up a prompt spec with your agent](../how-to/setup-with-agent.md) from a
+plain-language request.
