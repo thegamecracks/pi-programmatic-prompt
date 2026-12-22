@@ -37,7 +37,9 @@ tree and the generated API reference stay current.
 
 Place new user-facing pages in the matching Diátaxis directory under `docs/`:
 `tutorials/`, `how-to/`, `reference/`, or `explanation/`. Contributor and agent
-pages live in `docs/contributing/`.
+pages live in `docs/contributing/`. User-facing pages describe the Pi-installed
+workflow on Node; put checkout-only workflow such as Bun tooling, the CLI, and
+fixture capture under `docs/contributing/`.
 
 When you add a page, add it to `nav` and the
 `[project.plugins.llmstxt.sections]` entries in `zensical.toml`. If the page

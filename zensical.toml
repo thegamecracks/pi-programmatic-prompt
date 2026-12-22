@@ -118,6 +118,7 @@ markdown_description = "Documentation for pi-programmatic-prompt, a Pi package t
 "Reference" = [
   { "docs/reference/prompt-snapshot.md" = "Prompt snapshot fields and validation" },
   { "docs/reference/return-contract.md" = "Spec return values and error behavior" },
+  { "docs/examples/*.md" = "Example prompt spec and snapshot fixture" },
   { "GLOSSARY.md" = "Canonical domain vocabulary" },
   { "docs/reference/typescript/overview.md" = "TypeScript API reference landing page" },
   { "docs/reference/typescript/index.md" = "Public package API reference" },
