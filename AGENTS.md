@@ -53,7 +53,7 @@ and docs builds with the commands in
 - `src/prompt-snapshot.ts`, `src/prompt-session.ts`: snapshot contract and
   resolver modules.
 - `src/extension.ts`, `src/extension-commands.ts`: Pi extension adapter and
-  `/programmatic-prompt check`/`echo` slash command.
+  `/programmatic-prompt` slash command.
 - `src/capture.ts`, `src/live-session.ts`, `src/cli.ts`: snapshot capture
   handoff, network-free live session harness, and prompt CLI adapters.
 - `tests/*.test.ts`: unit and integration tests.

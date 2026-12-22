@@ -44,11 +44,13 @@ slash command, live session harness, CLI, test harness, or example specs.
   handoff. The extension writes the raw snapshot before resolving the spec, so
   `capture` still works for missing or broken specs. The CLI validates the file
   with `parsePromptSnapshot()` before writing the requested output.
-- `src/extension-commands.ts` registers `/programmatic-prompt check` and
-  `/programmatic-prompt echo`. Both call `resolvePromptSpec()` fresh and never
-  touch `PromptSession`, so they preview the latest file without applying it.
-  The extension keeps the latest pre-spec snapshot and the active session prompt
-  for comparison. Slash `capture` is intentionally absent.
+- `src/extension-commands.ts` registers `/programmatic-prompt` and its argument
+  completions. The `check` and `echo` subcommands call `resolvePromptSpec()`
+  fresh and never touch `PromptSession`, so they preview the latest file without
+  applying it. `build` sends the local-docs workflow kickoff from
+  `src/build-prompt.ts`. The extension keeps the latest pre-spec snapshot and
+  the active session prompt for comparison. Slash `capture` is intentionally
+  absent.
 - `docs/how-to/capture-and-check-live-prompt.md` is the user-facing guide for
   the slash commands; `docs/contributing/cli.md` covers the contributor CLI.
   When adding a docs page, update `scripts/docs.sh`, `zensical.toml` nav, and
