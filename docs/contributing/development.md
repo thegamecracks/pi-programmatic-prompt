@@ -51,6 +51,11 @@ prek run --all-files
 The hooks run Bun install, typecheck, format check, lint, and tests, plus an
 offline `lychee` link check. `lychee.toml` disables network access.
 
+Pre-commit stashes unstaged changes and runs the checks against the staged tree.
+Because tests enforce full coverage, keep a change's source and tests in the
+same commit. Splitting them makes the coverage check fail on an otherwise valid
+change.
+
 ## Build the documentation site
 
 Install the Python toolchain once in addition to Bun:
