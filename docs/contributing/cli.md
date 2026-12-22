@@ -71,6 +71,52 @@ other arguments.
 commands, a missing snapshot path, an invalid layer, and extra positional
 arguments print an error and usage to stderr and exit 1.
 
+## Live checks from a checkout
+
+Run `check` from the repository root:
+
+```sh
+bun src/cli.ts check
+bun src/cli.ts check extension
+bun src/cli.ts check provider
+```
+
+With both layers selected, the output has `===== extension =====` and
+`===== provider =====` headings. The extension layer is what
+`ctx.getSystemPrompt()` returns. The provider layer is the system prompt
+extracted from the final provider payload, after `context_with_system` and
+`before_provider_request` rewrites.
+
+Use `--cwd`, `--agent-dir`, `--model`, `--no-extensions`, `--no-skills`, and
+`--no-context-files` to control the session. Run `bun src/cli.ts --help` for the
+full list. A spec error still prints the fallback layers to stdout, writes the
+diagnostic to stderr, and exits nonzero.
+
+## Capture a snapshot fixture
+
+`capture` saves the exact snapshot the extension receives for the first turn.
+The snapshot contains the pre-spec `basePrompt`, Pi's structured options, and
+the resolved `agentDir`:
+
+```sh
+bun src/cli.ts capture my-agent-snapshot.json
+```
+
+The CLI validates the snapshot before writing it, so `preview` accepts the
+result. You can then test the same spec offline:
+
+```sh
+bun src/cli.ts preview my-agent-snapshot.json
+```
+
+Capture still succeeds when the spec is missing or broken, because the snapshot
+is written before the spec runs. This makes it useful for reproducing a live
+failure offline.
+
+For fixture fields and strict validation, see the
+[prompt snapshot reference](../reference/prompt-snapshot.md). For the offline
+workflow, see [Preview a spec offline](preview-offline.md).
+
 ## Behaviour and exit status
 
 `preview`:

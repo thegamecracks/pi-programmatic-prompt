@@ -22,7 +22,7 @@ bun run lint
 `bun test` runs the unit and integration tests. The CLI integration tests spawn
 `bun src/cli.ts` against temporary Pi agent directories with an intercepted
 transport, so they run without network access. For the command syntax, see the
-[prompt CLI reference](../reference/cli.md).
+[prompt CLI reference](cli.md).
 
 Run the full `bun test` when you need a coverage result. Filtered runs such as
 `bun test tests/cli.test.ts` still apply the global coverage threshold and can
@@ -59,6 +59,23 @@ Pre-commit stashes unstaged changes and runs the checks against the staged tree.
 Because tests enforce full coverage, keep a change's source and tests in the
 same commit. Splitting them makes the coverage check fail on an otherwise valid
 change.
+
+## Try a local checkout in Pi
+
+From the directory that contains your `pi-programmatic-prompt` checkout, run:
+
+```sh
+pi install ./pi-programmatic-prompt
+```
+
+To try a checkout once without installing it, pass it to Pi with `-e`:
+
+```sh
+pi -e ./pi-programmatic-prompt
+```
+
+The `-e` path skips the package discovery and reload lifecycle that `pi install`
+uses. Use package discovery for normal work and keep `-e` for short experiments.
 
 ## Build the documentation site
 

@@ -2,9 +2,8 @@
 
 A prompt snapshot is the deep-frozen, plain-data input passed to the default
 export of `<agent-dir>/programmatic-prompt.ts`. The extension builds it from
-Pi's `before_agent_start` event on the first turn of an extension runtime; the
-preview CLI builds it from a saved fixture, and the capture CLI saves the
-snapshot the extension received.
+Pi's `before_agent_start` event on the first turn of an extension runtime. Saved
+snapshot fixtures use the same JSON shape.
 
 The contract is declared in `src/prompt-snapshot.ts` and re-exported from
 `src/index.ts`.
@@ -83,6 +82,5 @@ the `scope` and `origin` enum values, and rejects unknown properties on the
 snapshot, `options`, context files, skills, source info, and model. It returns a
 frozen snapshot built through `createPromptSnapshot()`.
 
-Malformed fixtures throw an `Error` whose message starts with
-`Invalid prompt snapshot:`. See the [preview CLI reference](cli.md) for how the
-CLI reports these errors.
+Malformed snapshots throw an `Error` whose message starts with
+`Invalid prompt snapshot:`.

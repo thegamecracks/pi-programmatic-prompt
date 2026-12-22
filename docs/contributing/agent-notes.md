@@ -3,14 +3,14 @@
 Reference notes for agents editing `src/prompt-snapshot.ts`,
 `src/prompt-session.ts`, `src/extension.ts`, `src/extension-commands.ts`,
 `src/capture.ts`, `src/live-session.ts`, `src/cli.ts`, their tests, or
-`examples/`. Load these when changing the resolver, extension adapter, slash
-command, live session harness, CLI, test harness, or example specs.
+`docs/examples/`. Load these when changing the resolver, extension adapter,
+slash command, live session harness, CLI, test harness, or example specs.
 
-- Bun caches dynamic `import()` results by URL. `prompt-session.ts` appends a
-  unique query string so every `resolvePromptSpec()` call re-imports an edited
-  `programmatic-prompt.ts`. `PromptSession` caches the first result for the
-  extension runtime; `check`, `echo`, and CLI `preview` call the stateless
-  resolver directly.
+- JavaScript runtimes cache dynamic `import()` results by URL.
+  `prompt-session.ts` appends a unique query string so every
+  `resolvePromptSpec()` call re-imports an edited `programmatic-prompt.ts`.
+  `PromptSession` caches the first result for the extension runtime; `check`,
+  `echo`, and CLI `preview` call the stateless resolver directly.
 - `bun:test` in Bun 1.5 exposes `afterAll`, not `after`; use `afterAll` for
   temp-directory cleanup.
 - The extension reads the spec path from `getAgentDir()`, which honours
@@ -47,8 +47,9 @@ command, live session harness, CLI, test harness, or example specs.
   The extension keeps the latest pre-spec snapshot and the active session prompt
   for comparison. Slash `capture` is intentionally absent.
 - `docs/how-to/capture-and-check-live-prompt.md` is the user-facing guide for
-  the slash commands and CLI. When adding a docs page, update `scripts/docs.sh`,
-  `zensical.toml` nav, and the llmstxt sections.
+  the slash commands; `docs/contributing/cli.md` covers the contributor CLI.
+  When adding a docs page, update `scripts/docs.sh`, `zensical.toml` nav, and
+  the llmstxt sections.
 - `src/index.ts` is the public package interface: it re-exports the
   `PromptSnapshot` contract, `PromptSession`, and `resolvePromptSpec`.
   `src/extension.ts` and `src/cli.ts` are adapters over that interface.
@@ -61,5 +62,5 @@ command, live session harness, CLI, test harness, or example specs.
   once-per-runtime caching and once-only error delivery. An absent `prompt`
   means pass through Pi's base prompt.
 - Strictest typechecking catches unannotated parameters in example specs too,
-  because `examples/*.ts` are included in the root tsconfig. Keep examples
+  because `docs/examples/*.ts` are included in the root tsconfig. Keep examples
   type-correct or exclude them deliberately.

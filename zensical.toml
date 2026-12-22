@@ -26,7 +26,6 @@ nav = [
   { "Tutorials" = [{ "Write your first prompt spec" = "docs/tutorials/first-prompt-spec.md" }] },
   { "How-to guides" = [
     { "Install the package in Pi" = "docs/how-to/install-in-pi.md" },
-    { "Preview a spec offline" = "docs/how-to/preview-offline.md" },
     { "Check a prompt spec live" = "docs/how-to/capture-and-check-live-prompt.md" },
     { "Set up a prompt spec with your agent" = "docs/how-to/setup-with-agent.md" },
     { "Customize prompt sections" = "docs/how-to/customize-prompt-sections.md" },
@@ -36,12 +35,9 @@ nav = [
   { "Reference" = [
     { "Prompt snapshot" = "docs/reference/prompt-snapshot.md" },
     { "Return contract" = "docs/reference/return-contract.md" },
-    { "Preview CLI" = "docs/reference/cli.md" },
     { "Glossary" = "GLOSSARY.md" },
     { "API reference" = [
       { "Overview" = "docs/reference/typescript/overview.md" },
-      { "cli" = "docs/reference/typescript/cli.md" },
-      { "extension" = "docs/reference/typescript/extension.md" },
       { "index" = "docs/reference/typescript/index.md" },
     ] },
   ] },
@@ -52,8 +48,12 @@ nav = [
   { "Contributing" = [
     { "Development" = "docs/contributing/development.md" },
     { "Documentation site" = "docs/contributing/zensical.md" },
+    { "Prompt CLI" = "docs/contributing/cli.md" },
+    { "Preview a spec offline" = "docs/contributing/preview-offline.md" },
     { "Agent implementations" = "docs/contributing/agent-notes.md" },
     { "Agent instructions" = "AGENTS.md" },
+    { "CLI API" = "docs/reference/typescript/cli.md" },
+    { "Extension API" = "docs/reference/typescript/extension.md" },
   ] },
 ]
 
@@ -113,14 +113,14 @@ markdown_description = "Documentation for pi-programmatic-prompt, a Pi package t
 "Overview" = [{ "README.md" = "Project summary, quick start, and documentation links" }]
 "Tutorials" = [{ "docs/tutorials/*.md" = "Guided lessons for learning the package" }]
 "How-to guides" = [
-  { "docs/how-to/*.md" = "Task-focused guides for installing, previewing, checking, customizing, and troubleshooting specs, including agent-assisted setup" },
+  { "docs/how-to/*.md" = "Task-focused guides for installing, checking, customizing, and troubleshooting specs, including agent-assisted setup" },
 ]
 "Reference" = [
   { "docs/reference/prompt-snapshot.md" = "Prompt snapshot fields and validation" },
   { "docs/reference/return-contract.md" = "Spec return values and error behavior" },
-  { "docs/reference/cli.md" = "Prompt preview, live check, and snapshot capture CLI usage and exit status" },
   { "GLOSSARY.md" = "Canonical domain vocabulary" },
-  { "docs/reference/typescript/*.md" = "TypeScript API reference generated from source docstrings" },
+  { "docs/reference/typescript/overview.md" = "TypeScript API reference landing page" },
+  { "docs/reference/typescript/index.md" = "Public package API reference" },
 ]
 "Explanation" = [
   { "docs/explanation/*.md" = "Design and lifecycle explanations" },
@@ -129,8 +129,12 @@ markdown_description = "Documentation for pi-programmatic-prompt, a Pi package t
 "Contributing" = [
   { "AGENTS.md" = "Repository-wide agent instructions" },
   { "docs/contributing/development.md" = "Development setup, checks, and documentation builds" },
+  { "docs/contributing/cli.md" = "Prompt preview, live check, and snapshot capture CLI usage and exit status" },
+  { "docs/contributing/preview-offline.md" = "Offline fixture preview workflow from a checkout" },
   { "docs/contributing/agent-notes.md" = "Agent implementation notes and failure modes" },
   { "docs/contributing/zensical.md" = "Documentation site build" },
+  { "docs/reference/typescript/cli.md" = "CLI module API reference generated from source docstrings" },
+  { "docs/reference/typescript/extension.md" = "Extension module API reference generated from source docstrings" },
 ]
 
 [project.markdown_extensions]

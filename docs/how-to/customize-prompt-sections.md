@@ -5,14 +5,14 @@ blocks, or by rebuilding a section from structured snapshot options.
 
 We recommend having your Pi agent write these changes from your requirements.
 See [Set up a prompt spec with your agent](setup-with-agent.md) for the request
-template, and the [example spec](../../examples/programmatic-prompt.ts) for a
+template, and the [example spec](../examples/programmatic-prompt.ts) for a
 working reference.
 
 ## Start from the example spec
 
-The repository includes
-[`examples/programmatic-prompt.ts`](../../examples/programmatic-prompt.ts),
-which demonstrates three changes against the example fixture:
+The docs include
+[`examples/programmatic-prompt.ts`](../examples/programmatic-prompt.ts), which
+demonstrates three changes against the example fixture:
 
 - removes the `<docs>` block;
 - moves `<addendum>` before `<rules>`;
@@ -59,9 +59,10 @@ Omit the block when the resulting string is empty so no empty tag remains.
 
 ## Check the result before reloading
 
-Save a snapshot fixture that points at your agent directory and run the
-[offline preview](preview-offline.md). Check the printed prompt for stray blank
-regions or leftover tags, then run `/reload` in Pi.
+Run `/programmatic-prompt check` or `/programmatic-prompt echo` in Pi to preview
+the latest spec without changing the session prompt. Check the printed prompt
+for stray blank regions or leftover tags, then run `/reload` to apply it. See
+[Check a prompt spec live](capture-and-check-live-prompt.md).
 
 For the options available to a spec, see the
 [prompt snapshot reference](../reference/prompt-snapshot.md).

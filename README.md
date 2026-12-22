@@ -43,12 +43,7 @@ full workflow.
 
 If you'd rather write the spec yourself, create
 `<agent-dir>/programmatic-prompt.ts` from the snippet at the top of this page,
-then run `/reload` in Pi. To preview a spec without starting Pi, run it against
-a saved snapshot fixture:
-
-```sh
-bun src/cli.ts preview examples/snapshot.json
-```
+then run `/reload` in Pi.
 
 ## Documentation
 
@@ -56,15 +51,15 @@ Rendered documentation lives at
 <https://blog.thegamecracks.xyz/pi-programmatic-prompt/>.
 
 - [Write your first prompt spec](docs/tutorials/first-prompt-spec.md): install
-  the package, author a spec, reload it in Pi, and preview it offline.
+  the package, author a spec, and reload it in Pi.
 - [Set up a prompt spec with your agent](docs/how-to/setup-with-agent.md): the
-  recommended agent-assisted workflow, with links to install, preview,
-  live-check, section-customization, and troubleshooting guides.
-- [How-to guides](docs/how-to/install-in-pi.md): install the package, preview
-  specs offline, check a live spec before reloading, rewrite prompt sections,
-  use async specs and helper modules, and troubleshoot live failures.
+  recommended agent-assisted workflow, with links to install, live-check,
+  section-customization, and troubleshooting guides.
+- [How-to guides](docs/how-to/install-in-pi.md): install the package, check a
+  live spec before reloading, rewrite prompt sections, use async specs and
+  helper modules, and troubleshoot live failures.
 - [Reference](docs/reference/prompt-snapshot.md): the prompt snapshot fields,
-  spec return contract, preview CLI, and [glossary](GLOSSARY.md).
+  spec return contract, and [glossary](GLOSSARY.md).
 - [Explanation](docs/explanation/prompt-lifecycle.md): how extension runtimes,
   prompt caching, and error fallback work, plus the
   [architecture decision](docs/adr/0001-runtime-fixed-prompt-at-extension-layer.md).

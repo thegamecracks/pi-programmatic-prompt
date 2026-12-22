@@ -19,25 +19,6 @@ Next, [set up a prompt spec with your agent](setup-with-agent.md) to write
 `<agent-dir>/programmatic-prompt.ts` from your requirements, or continue to
 verify the install with a hand-written spec below.
 
-## Install from a local checkout
-
-From the directory that contains your `pi-programmatic-prompt` checkout, run:
-
-```sh
-pi install ./pi-programmatic-prompt
-```
-
-## Quick-test a checkout without installing
-
-If you want to try a checkout once, pass it to Pi with `-e`:
-
-```sh
-pi -e ./pi-programmatic-prompt
-```
-
-This path skips the package discovery and reload lifecycle that `pi install`
-uses. Use package discovery for normal work and keep `-e` for short experiments.
-
 ## Verify the extension is active
 
 Create `<agent-dir>/programmatic-prompt.ts` with a spec that returns

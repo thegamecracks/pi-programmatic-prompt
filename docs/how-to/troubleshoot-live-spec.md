@@ -1,7 +1,6 @@
 # Troubleshoot a prompt spec in Pi
 
-Use these checks when a live Pi session does not use the prompt you expect. For
-fixture and CLI failures, see [Preview a spec offline](preview-offline.md).
+Use these checks when a live Pi session does not use the prompt you expect.
 
 ## The prompt did not change
 
@@ -51,24 +50,3 @@ another question will not show the error again. See the
   [prompt lifecycle explanation](../explanation/prompt-lifecycle.md).
 - `/new`, `/resume`, and `/fork` create a new extension runtime, but they run in
   the same Pi process, so cached helper modules remain stale there too.
-
-## Offline preview succeeds but Pi still uses the old prompt
-
-A fixture only proves what the spec returns for that fixture's `basePrompt` and
-`options`; it does not show what the live session provides. Check the same
-extension, spec-path, extension-order, and helper-cache items above. If the spec
-reads snapshot fields, make sure the fixture's `basePrompt` and `options` match
-the live session you are comparing against.
-
-## A fixture fails offline
-
-- `Invalid prompt snapshot:` on stderr with exit code 1 and nothing on stdout
-  means the fixture is malformed: a missing field, wrong type, invalid enum, or
-  unknown property. See the
-  [prompt snapshot reference](../reference/prompt-snapshot.md).
-- An error on stderr together with the fallback base prompt on stdout and exit
-  code 1 means the fixture is valid but the spec failed. Fix the spec as you
-  would for a live session; see the
-  [preview CLI reference](../reference/cli.md#behaviour-and-exit-status).
-- The fixture `agentDir` is used as given. Prefer an absolute path over `~` or a
-  relative path so the CLI runs the spec you expect.

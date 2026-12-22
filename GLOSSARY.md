@@ -1,7 +1,7 @@
 # Programmatic prompt
 
 Vocabulary for the extension that lets `<agent-dir>/programmatic-prompt.ts`
-author Pi's system prompt, plus its offline preview tooling.
+author Pi's system prompt.
 
 ## Language
 
@@ -32,5 +32,5 @@ when the extension should pass through the **base prompt**. It also carries a
 failure diagnostic, delivered only on that first resolution.
 
 **Prompt preview**: A fresh resolution of the latest **prompt spec** file used
-by `/programmatic-prompt check`, `/programmatic-prompt echo`, and the CLI. A
-preview does not change the **session prompt**; `/reload` applies it.
+by `/programmatic-prompt check` and `/programmatic-prompt echo`. A preview does
+not change the **session prompt**; `/reload` applies it.

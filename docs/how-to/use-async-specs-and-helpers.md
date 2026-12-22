@@ -30,8 +30,8 @@ and error rules.
 ## Split a spec across modules
 
 Create helper files next to `programmatic-prompt.ts` and import them with
-relative paths. Specs run as Bun modules, so relative `.ts` imports and `node:`
-built-ins work:
+relative paths. The extension loads specs through Pi's module runtime, so
+relative `.ts` imports and `node:` built-ins work:
 
 ```ts
 // prompt-helpers.ts
@@ -56,18 +56,14 @@ export default function (snapshot) {
 }
 ```
 
-Package imports resolve through Bun starting from the spec's directory.
+Package imports resolve from the spec's directory using Pi's module resolution.
 
 ## Reload after editing
 
 Run `/reload` in Pi after changing `programmatic-prompt.ts`. Changes to helper
-files are not picked up by `/reload`: Bun caches imported helper modules for the
-life of the Pi process, and the resolver only cache-busts the spec file itself.
-Restart Pi after editing a helper until
+files are not picked up by `/reload`: the runtime caches imported helper modules
+for the life of the Pi process, and the resolver only cache-busts the spec file
+itself. Restart Pi after editing a helper until
 [issue #2](https://github.com/thegamecracks/pi-programmatic-prompt/issues/2) is
 fixed. Keep fast-changing logic in `programmatic-prompt.ts` if you want
 `/reload` alone to refresh it.
-
-The offline preview CLI starts a fresh Bun process on every run, so it picks up
-spec and helper edits immediately. See
-[Preview a spec offline](preview-offline.md).

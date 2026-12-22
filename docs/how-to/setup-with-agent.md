@@ -7,8 +7,7 @@ install the package, then describe the prompt changes you want.
 ## Install the package
 
 Install the package before asking your agent to write the spec. See
-[Install the package in Pi](install-in-pi.md) for npm and local-checkout
-commands.
+[Install the package in Pi](install-in-pi.md) for the install command.
 
 Restart Pi or run `/reload` after installing so Pi loads the extension. An
 active extension with no spec is inert and leaves Pi's normal prompt in place.
@@ -25,12 +24,10 @@ agent direct links to the documentation it needs:
 - [Customize prompt sections](customize-prompt-sections.md): splitting tag
   blocks, the `takeTag()` helper, and rebuilding sections from structured
   options.
-- [Example spec](../../examples/programmatic-prompt.ts): complete working spec
-  that removes `<docs>`, reorders blocks, and rebuilds `<available_skills>`.
+- [Example spec](../examples/programmatic-prompt.ts): complete working spec that
+  removes `<docs>`, reorders blocks, and rebuilds `<available_skills>`.
 - [Check a prompt spec live](capture-and-check-live-prompt.md):
   `/programmatic-prompt check` and `/programmatic-prompt echo` previews.
-- [Preview a spec offline](preview-offline.md): CLI fixture preview from a
-  checkout.
 - [Troubleshoot a prompt spec in Pi](troubleshoot-live-spec.md):
   symptom-by-symptom fixes when the prompt does not change.
 
@@ -70,7 +67,7 @@ Everything else can be preserved as-is.
 Adapt the list to your own requirements. For changes that rebuild sections from
 structured data, point your agent to
 [Customize prompt sections](customize-prompt-sections.md) and the
-[example spec](../../examples/programmatic-prompt.ts).
+[example spec](../examples/programmatic-prompt.ts).
 
 ## What the example changes
 
@@ -103,7 +100,3 @@ When the preview looks right, run `/reload` to apply it. Reloading replaces the
 session's system prompt and invalidates Pi's provider prefix cache, as does
 editing other Pi-native prompt inputs such as `SYSTEM.md`. Start a fresh session
 if you want to avoid changing the current one.
-
-If you have a local checkout, you can also use the
-[live prompt CLI](capture-and-check-live-prompt.md#inspect-prompt-layers-from-a-checkout)
-or the [offline preview](preview-offline.md) against a snapshot fixture.
