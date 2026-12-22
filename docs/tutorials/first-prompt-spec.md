@@ -17,7 +17,7 @@ of this tutorial shows the manual workflow.
 Install the published package from npm:
 
 ```sh
-pi install npm:@thegamecracks/pi-programmatic-prompt@1.0.0
+pi install npm:@thegamecracks/pi-programmatic-prompt@2.0.0
 ```
 
 Pi records the package and loads the extension from its `pi.extensions`

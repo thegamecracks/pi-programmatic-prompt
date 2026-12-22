@@ -8,7 +8,7 @@ can reload it through its normal lifecycle.
 Install the published package:
 
 ```sh
-pi install npm:@thegamecracks/pi-programmatic-prompt@1.0.0
+pi install npm:@thegamecracks/pi-programmatic-prompt@2.0.0
 ```
 
 Pi reads the package's `pi.extensions` manifest and loads its extension entry

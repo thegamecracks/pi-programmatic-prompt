@@ -1,6 +1,6 @@
 [project]
 name = "pi-programmatic-prompt"
-version = "1.0.0"
+version = "2.0.0"
 description = "A Pi package that lets programmatic-prompt.ts author the system prompt."
 readme = "README.md"
 requires-python = ">=3.14"

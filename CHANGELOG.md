@@ -8,6 +8,8 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-22
+
 ### Added
 
 - `show_programmatic_prompt` lets `/programmatic-prompt build` agents preview

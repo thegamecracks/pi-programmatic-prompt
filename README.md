@@ -17,7 +17,7 @@ export default function (snapshot) {
 Install the package first:
 
 ```sh
-pi install npm:@thegamecracks/pi-programmatic-prompt@1.0.0
+pi install npm:@thegamecracks/pi-programmatic-prompt@2.0.0
 ```
 
 Restart Pi or run `/reload` after installing so Pi loads the extension. An
