@@ -31,10 +31,11 @@ and docs builds with the commands in
 ## References
 
 - **When changing Pi extension hooks, prompt projection, or extension/session
-  runtime lifecycle**: read Pi's host extension docs at
-  `node_modules/@earendil-works/pi-coding-agent/docs/extensions.md`, hook
-  chaining in `dist/core/extensions/runner.js`, and prompt rendering in
-  `dist/core/system-prompt.js`.
+  runtime lifecycle**: start with Pi's host extension docs at
+  `node_modules/@earendil-works/pi-coding-agent/docs/extensions.md`, then
+  inspect only targeted host sources such as `dist/core/extensions/runner.js`
+  and `dist/core/system-prompt.js`. Skip `dist/bundle/chunks/`: it is minified
+  and produces unusable search output.
 - **When building or debugging live prompt capture**: read `src/live-session.ts`
   and `docs/contributing/agent-notes.md` for the network-free harness,
   provider-layer capture, and `streamOptions` gotchas.
