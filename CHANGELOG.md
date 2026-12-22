@@ -33,8 +33,19 @@ and this project adheres to
 - `/programmatic-prompt echo` directly appends the collapsed preview to the
   transcript for user debugging.
 
+### Fixed
+
+- Edited prompt specs are re-evaluated on every resolution, including
+  `/programmatic-prompt echo`, `/reload`, and new runtimes. Specs are imported
+  from a unique sibling copy so Pi's jiti module cache no longer serves stale
+  code, while relative imports still resolve.
+
 ### Removed
 
+- **Breaking:** Manual request instructions and the fallback guide were removed
+  from the README and agent setup guide, so users can no longer point their
+  agents to those instructions to request prompt changes manually. Use
+  `/programmatic-prompt build` instead.
 - The **Send to agent** option from `/programmatic-prompt echo`.
 
 ## [1.0.0] - 2026-12-21
