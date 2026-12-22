@@ -60,7 +60,10 @@ interface Fixture {
   specPath: string;
 }
 
-function makeFixture(specSource?: string, options: { transformed?: boolean } = {}): Fixture {
+function makeFixture(
+  specSource?: string,
+  options: { transformed?: boolean; activateBuildTool?: boolean } = {},
+): Fixture {
   const root = mkdtempSync(join(tmpdir(), "pi-programmatic-prompt-extension-"));
   tempRoots.push(root);
   const agentDir = join(root, "agent");
@@ -76,7 +79,11 @@ export default async function (pi) {
   await factory(pi);
 }
 `
-    : `export { default } from ${JSON.stringify(pathToFileURL(EXTENSION_PATH).href)};\n`;
+    : options.activateBuildTool === true
+      ? `import { createProgrammaticPromptExtension } from ${JSON.stringify(pathToFileURL(EXTENSION_PATH).href)};
+export default createProgrammaticPromptExtension({ activateBuildTool: true });
+`
+      : `export { default } from ${JSON.stringify(pathToFileURL(EXTENSION_PATH).href)};\n`;
   writeFileSync(join(agentDir, "extensions", "load-programmatic-prompt.ts"), loadExtensionSource);
   const specPath = join(agentDir, "programmatic-prompt.ts");
   if (specSource !== undefined) writeFileSync(specPath, specSource);
@@ -192,6 +199,17 @@ async function openHarness(
       }
     },
   };
+}
+
+function toolText(
+  result: Awaited<
+    ReturnType<NonNullable<ReturnType<AgentSession["getToolDefinition"]>>["execute"]>
+  >,
+): string {
+  const content = result.content[0];
+  assert.ok(content);
+  if (content.type !== "text") throw new Error("expected text content");
+  return content.text;
 }
 
 describe("programmatic prompt extension", () => {
@@ -331,6 +349,92 @@ describe("programmatic-prompt slash command", () => {
       await harness.session.waitForIdle();
 
       assert.match(harness.prompts[1] ?? "", /remove the docs section/);
+    } finally {
+      harness.dispose();
+    }
+  });
+
+  test("registers the build tool only after build and removes it on reload", async () => {
+    const fixture = makeFixture(`export default () => "AUTHORED";`);
+    const harness = await openHarness(fixture);
+    try {
+      assert.equal(harness.session.getToolDefinition("show_programmatic_prompt"), undefined);
+
+      await harness.runCommand("/programmatic-prompt build");
+      await harness.session.waitForIdle();
+
+      const definition = harness.session.getToolDefinition("show_programmatic_prompt");
+      assert.ok(definition);
+      assert.deepEqual(definition.annotations, {
+        readOnlyHint: true,
+        idempotentHint: true,
+        destructiveHint: false,
+        openWorldHint: false,
+      });
+      assert.equal(definition.executionMode, "sequential");
+
+      await harness.runCommand("/programmatic-prompt build again");
+      await harness.session.waitForIdle();
+      assert.ok(harness.session.getToolDefinition("show_programmatic_prompt"));
+
+      await harness.session.reload();
+      assert.equal(harness.session.getToolDefinition("show_programmatic_prompt"), undefined);
+    } finally {
+      harness.dispose();
+    }
+  });
+
+  test("activates the build tool at startup for eval runtimes", async () => {
+    const fixture = makeFixture(undefined, { activateBuildTool: true });
+    const harness = await openHarness(fixture);
+    try {
+      const definition = harness.session.getToolDefinition("show_programmatic_prompt");
+      assert.ok(definition);
+
+      const result = await definition.execute("tool-call", {}, undefined, undefined, {} as never);
+      assert.equal(result.isError, true);
+      assert.match(toolText(result), /no prompt snapshot has been captured yet/);
+    } finally {
+      harness.dispose();
+    }
+  });
+
+  test("build tool reports status, active-session comparison, and spec errors", async () => {
+    const fixture = makeFixture(`export default () => "STABLE";`);
+    const harness = await openHarness(fixture);
+    try {
+      await harness.runCommand("/programmatic-prompt build");
+      await harness.session.waitForIdle();
+
+      const definition = harness.session.getToolDefinition("show_programmatic_prompt");
+      assert.ok(definition);
+      const call = () => definition.execute("tool-call", {}, undefined, undefined, {} as never);
+
+      const matching = await call();
+      assert.equal(matching.isError, undefined);
+      const matchingText = toolText(matching);
+      assert.ok(matchingText.includes(`Spec: ${harness.specPath}`));
+      assert.ok(matchingText.includes("Status: authored prompt"));
+      assert.ok(matchingText.includes("Session: matches the active session prompt"));
+      assert.ok(matchingText.endsWith("Prompt:\nSTABLE"));
+
+      writeFileSync(harness.specPath, `export default () => "CHANGED";`);
+      const differing = await call();
+      assert.ok(toolText(differing).includes("Session: differs from the active session prompt"));
+      assert.ok(toolText(differing).endsWith("Prompt:\nCHANGED"));
+
+      writeFileSync(harness.specPath, `export default () => undefined;`);
+      const passThrough = await call();
+      assert.ok(toolText(passThrough).includes("Status: no override (pass-through)"));
+
+      rmSync(harness.specPath);
+      const missing = await call();
+      assert.ok(toolText(missing).includes("Status: no override (missing spec)"));
+
+      writeFileSync(harness.specPath, `export default () => { throw new Error("tool boom"); };`);
+      const failing = await call();
+      assert.equal(failing.isError, true);
+      assert.match(toolText(failing), /Resolution error: .*tool boom/);
     } finally {
       harness.dispose();
     }

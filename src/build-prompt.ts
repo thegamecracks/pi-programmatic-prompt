@@ -97,9 +97,9 @@ ${changeRequest}
 2. Check for an existing spec. Read it and preserve behavior the user did not ask to change.
 3. Use the initial request above if present; otherwise ask the user what they would like to change and wait for their answer.
 4. Apply the requested change to the prompt spec.
-5. Ask the user to run /programmatic-prompt echo and select "Send to agent" so the latest spec preview is sent back to you. Do not ask them to run /reload yet.
-6. Compare the preview with the user's requirements. Verify that requested behavior is present, unrelated sections are preserved, and nothing unintended changed. If the user manually pastes preview or check output, verify it the same way; the transcript and cancel choices from echo do not verify anything.
-7. If the preview does not match, correct the spec and repeat steps 4-5.
+5. Call show_programmatic_prompt after every edit and inspect the full preview it returns.
+6. Compare the preview with the user's requirements. Verify that requested behavior is present, unrelated sections are preserved, and nothing unintended changed.
+7. If the tool reports a resolution error or the preview does not match, correct the spec and repeat steps 4-6.
 8. Repeat steps 3-7 until the user is satisfied.
 9. Once the user is satisfied, suggest starting a /new session for a clean session, or /reload if they want to apply the change while keeping the current session. Note that /reload changes the leading system prompt and invalidates Pi's provider prefix cache, which may increase cost. Do not suggest /reload before the preview is verified.`,
   };

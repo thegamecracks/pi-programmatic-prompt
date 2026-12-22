@@ -52,6 +52,14 @@ export interface CommandHooks {
   getActivePrompt(): ActivePromptState;
 }
 
+/** Optional collaborators for the slash command registration. */
+export interface ProgrammaticPromptCommandOptions {
+  /** Local package documentation directory used by the build workflow. */
+  readonly docsRoot?: string;
+  /** Activator that registers the build preview tool after validation succeeds. */
+  readonly activateBuildTool?: () => void;
+}
+
 /** Data rendered by the latest-spec preview entry. */
 interface PreviewEntryData {
   /** Prompt text shown when the entry is expanded. */
@@ -175,14 +183,15 @@ function formatSessionComparison(session: PreviewSession): string {
  * @param pi Pi extension API used to register the command and entry renderer.
  * @param hooks Snapshot and session state owned by the extension.
  * @param agentDir Pi agent config directory used to resolve the spec path.
- * @param docsRoot Local package documentation directory used by the build workflow.
+ * @param options Optional docs root and build-tool activator overrides.
  */
 export function registerProgrammaticPromptCommand(
   pi: ExtensionAPI,
   hooks: CommandHooks,
   agentDir: string,
-  docsRoot = packageDocsRoot,
+  options: ProgrammaticPromptCommandOptions = {},
 ): void {
+  const docsRoot = options.docsRoot ?? packageDocsRoot;
   pi.registerEntryRenderer<PreviewEntryData>(PREVIEW_ENTRY_TYPE, renderPreviewEntry);
   pi.registerCommand("programmatic-prompt", {
     description: "Preview or build the prompt spec (check, echo, or build [request]).",
@@ -220,6 +229,7 @@ export function registerProgrammaticPromptCommand(
           return;
         }
 
+        options.activateBuildTool?.();
         pi.sendUserMessage(result.kickoff);
         ctx.ui.notify("Programmatic prompt build instructions sent to the agent.", "info");
         return;

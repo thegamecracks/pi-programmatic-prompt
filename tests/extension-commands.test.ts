@@ -56,6 +56,7 @@ function registerExtensionCommand(options: { docsRoot?: string; agentDir?: strin
   let handler: CommandHandler | undefined;
   let getArgumentCompletions: ArgumentCompletions | undefined;
   const sentUserMessages: string[] = [];
+  let activateBuildToolCalls = 0;
   const pi = {
     registerEntryRenderer(_type: string, registered: typeof renderer) {
       renderer = registered;
@@ -83,12 +84,23 @@ function registerExtensionCommand(options: { docsRoot?: string; agentDir?: strin
       getActivePrompt: () => ({ resolved: false }),
     },
     options.agentDir ?? "/tmp/agent",
-    options.docsRoot ?? DOCS_ROOT,
+    {
+      docsRoot: options.docsRoot ?? DOCS_ROOT,
+      activateBuildTool: () => {
+        activateBuildToolCalls += 1;
+      },
+    },
   );
   assert.ok(renderer);
   assert.ok(handler);
   assert.ok(getArgumentCompletions);
-  return { renderer, handler, getArgumentCompletions, sentUserMessages };
+  return {
+    renderer,
+    handler,
+    getArgumentCompletions,
+    sentUserMessages,
+    getActivateBuildToolCalls: () => activateBuildToolCalls,
+  };
 }
 
 function makeCommandContext(notifications: Notification[]): ExtensionCommandContext {
@@ -175,13 +187,15 @@ describe("programmatic-prompt argument completions", () => {
 });
 
 describe("programmatic-prompt build command", () => {
-  test("sends the local-docs workflow and includes an optional request", async () => {
-    const { handler, sentUserMessages } = registerExtensionCommand();
+  test("sends the local-docs workflow, registers the tool, and includes an optional request", async () => {
+    const { handler, sentUserMessages, getActivateBuildToolCalls } = registerExtensionCommand();
     const notifications: Notification[] = [];
     const ctx = makeCommandContext(notifications);
 
+    assert.equal(getActivateBuildToolCalls(), 0);
     await handler("build", ctx);
 
+    assert.equal(getActivateBuildToolCalls(), 1);
     assert.equal(sentUserMessages.length, 1);
     assert.equal(notifications[0]?.type, "info");
     assert.match(notifications[0]?.message ?? "", /sent to the agent/);
@@ -193,28 +207,33 @@ describe("programmatic-prompt build command", () => {
     }
     assert.match(kickoff, /<agent-dir> is: \/tmp\/agent/);
     assert.ok(kickoff.includes("/tmp/agent/programmatic-prompt.ts"));
-    assert.match(kickoff, /\/programmatic-prompt echo/);
-    assert.match(kickoff, /Send to agent/);
+    assert.match(kickoff, /show_programmatic_prompt/);
+    assert.ok(!kickoff.includes("/programmatic-prompt echo"));
+    assert.ok(!kickoff.includes("Send to agent"));
     assert.match(kickoff, /\/new/);
     assert.match(kickoff, /\/reload/);
     assert.match(kickoff, /prefix cache/);
 
     await handler("build shorten the skills section", ctx);
 
+    assert.equal(getActivateBuildToolCalls(), 2);
     assert.equal(sentUserMessages.length, 2);
     const requested = sentUserMessages[1] ?? "";
     assert.match(requested, /shorten the skills section/);
     assert.ok(!requested.includes("What would you like to change about the system prompt?"));
   });
 
-  test("reports missing local docs without messaging the agent", async () => {
+  test("reports missing local docs without registering the tool or messaging the agent", async () => {
     const docsRoot = mkdtempSync(join(tmpdir(), "pi-programmatic-prompt-missing-docs-"));
     tempRoots.push(docsRoot);
-    const { handler, sentUserMessages } = registerExtensionCommand({ docsRoot });
+    const { handler, sentUserMessages, getActivateBuildToolCalls } = registerExtensionCommand({
+      docsRoot,
+    });
     const notifications: Notification[] = [];
 
     await handler("build", makeCommandContext(notifications));
 
+    assert.equal(getActivateBuildToolCalls(), 0);
     assert.deepEqual(sentUserMessages, []);
     assert.equal(notifications[0]?.type, "error");
     assert.match(notifications[0]?.message ?? "", /missing/i);
