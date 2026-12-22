@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "harbor-cli": {
+      "commit": "b8cdcfb534b1aff65c7699eab4673530b1b4120a",
+      "computedHash": "3dc6c1daad4797992557cb7b3a9cd40a47e6b501b8065be1ecf6ebcfe71b3f3c",
+      "skillPath": "skills/harbor-cli/SKILL.md",
+      "source": "harbor-framework/skills",
+      "sourceType": "github"
+    },
+    "harbor-task-creator": {
+      "commit": "b8cdcfb534b1aff65c7699eab4673530b1b4120a",
+      "computedHash": "42ebfb1a81b9103033511d64aaea56b704e7a067520d8e2889236ad27b296807",
+      "skillPath": "skills/harbor-task-creator/SKILL.md",
+      "source": "harbor-framework/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

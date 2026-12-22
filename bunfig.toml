@@ -7,6 +7,7 @@ sortImports = true
 sortPackageJson = true
 sortTailwindcss = true
 jsdoc = true
+ignorePatterns = [".agents/skills/"]
 
 [[fmt.overrides]]
 files = ["*.md", "*.mdx"]
