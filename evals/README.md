@@ -12,6 +12,13 @@ renders each `instruction.md` from the current build prompt, copies the
 working-tree package files into the task environment, and stages the shared
 verifier, fixture, baseline hashes, and reference solution.
 
+The staged agent directory loads the package extension through an eval-only
+wrapper that enables the build preview tool at startup. Trial agents therefore
+solve the instruction with `show_programmatic_prompt` available, matching the
+real `/programmatic-prompt build` workflow without dispatching the slash command
+through Harbor. Tool behavior and registration timing are covered by repo-level
+tests rather than eval transcript assertions.
+
 ## Tasks
 
 - `fresh-multipart-spec`: author a new spec that removes `<docs>`, omits
