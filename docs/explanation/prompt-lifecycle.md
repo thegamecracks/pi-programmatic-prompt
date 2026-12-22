@@ -4,6 +4,37 @@ A programmatic prompt is fixed for the lifetime of one extension runtime. It is
 resolved from a snapshot on the first `before_agent_start` call, then reused for
 the remaining turns of that runtime.
 
+```mermaid
+sequenceDiagram
+  autonumber
+  participant Pi as Pi runtime
+  participant Ext as Prompt extension
+  participant Runtime as Extension runtime
+  participant Spec as Prompt spec
+  participant Provider
+
+  Note over Pi,Provider: Extension runtime 1
+
+  Pi->>Ext: before_agent_start (first turn)
+  Ext->>Ext: Capture prompt snapshot
+  Ext->>Runtime: resolveSessionPrompt(snapshot)
+  Runtime->>Spec: Import and call default export
+  Spec-->>Runtime: Authored prompt
+  Runtime-->>Ext: Prompt resolution
+  Ext-->>Pi: systemPrompt
+  Pi->>Provider: Session prompt
+
+  loop Later turns in the same runtime
+    Pi->>Ext: before_agent_start
+    Ext->>Runtime: resolveSessionPrompt(snapshot)
+    Runtime-->>Ext: Fixed session prompt
+    Ext-->>Pi: systemPrompt
+    Pi->>Provider: Same session prompt
+  end
+
+  Note over Pi,Provider: /reload or session replacement starts extension runtime 2
+```
+
 ## Extension runtimes and reloads
 
 Pi creates an extension runtime when it starts and reconstructs extensions and

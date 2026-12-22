@@ -68,6 +68,26 @@ If you'd rather write the spec yourself, create
 `<agent-dir>/programmatic-prompt.ts` from the snippet at the top of this page,
 then run `/reload` in Pi.
 
+## How it works
+
+On the first turn of an extension runtime, the extension captures Pi's prompt
+inputs and resolves the spec once; later turns reuse that fixed session prompt.
+
+```mermaid
+flowchart TD
+  Pi["Pi runtime"] -->|"before_agent_start"| Extension["Prompt extension"]
+  Extension -->|"first turn of an extension runtime"| Snapshot["Prompt snapshot"]
+  Snapshot --> Spec["Prompt spec"]
+  Spec -->|"string"| Authored["Authored prompt"]
+  Spec -->|"spec error"| Fallback["Base prompt fallback"]
+  Authored --> Session["Session prompt"]
+  Fallback --> Session
+  Session -->|"reused on later turns"| Provider["Provider system prompt"]
+  Spec -->|"missing, undefined, or null"| Normal["Pi's normal prompt"]
+  Normal --> Provider
+  Reload["/reload or session replacement"] -.->|"starts a new extension runtime"| Extension
+```
+
 ## Documentation
 
 Rendered documentation lives at

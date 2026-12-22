@@ -16,6 +16,26 @@ and helper modules, see
 | Any other value                                         | Treated as an error: fallback prompt frozen and notified once. |
 | Thrown error, non-function default export, missing spec | See error and missing-spec behaviour below.                    |
 
+The first resolution checks the spec file, imports it, calls its default export,
+and classifies the result:
+
+```mermaid
+flowchart TD
+  Start["Resolve prompt spec on first turn"] --> Exists{"Spec file exists?"}
+  Exists -->|"No"| Missing["No systemPrompt override; Pi uses its normal prompt"]
+  Exists -->|"Yes"| Import{"Import succeeds?"}
+  Import -->|"No"| Error
+  Import -->|"Yes"| Export{"Has default-exported function?"}
+  Export -->|"No"| Error
+  Export -->|"Yes"| Call{"Calling throws or rejects?"}
+  Call -->|"Yes"| Error
+  Call -->|"No"| Result{"Return value?"}
+  Result -->|"string (including empty)"| Authored["Used as the final system prompt"]
+  Result -->|"undefined or null"| Pass["Pass through Pi's base prompt without forcing an override"]
+  Result -->|"any other value"| Error
+  Error["Spec error: use base prompt fallback, freeze it for the runtime, and notify once"]
+```
+
 ## Missing spec
 
 When `<agent-dir>/programmatic-prompt.ts` does not exist, the extension returns

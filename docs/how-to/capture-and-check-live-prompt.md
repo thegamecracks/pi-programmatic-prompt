@@ -27,6 +27,18 @@ not resolved its prompt yet reports that the next turn applies the latest spec.
    can read it and keep editing the spec.
 3. Cancel leaves the session alone.
 
+A preview is a stateless resolution of the latest spec file, separate from the
+fixed prompt in the active extension runtime:
+
+```mermaid
+flowchart TD
+  Spec["Prompt spec file"] -->|"first turn resolves and fixes"| Session["Fixed session prompt"]
+  Spec -->|"check or echo re-reads the latest file"| Preview["Prompt preview"]
+  Preview --> Check["check reports whether the preview matches the active session prompt"]
+  Check -->|"differs"| Reload["Run /reload or replace the session"]
+  Reload -.->|"starts a new extension runtime"| Session
+```
+
 The preview uses the latest prompt inputs Pi captured in this runtime. If you
 changed tools, skills, context files, or `SYSTEM.md`, run `/reload` before
 trusting the preview.

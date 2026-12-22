@@ -10,6 +10,8 @@ and this project adheres to
 
 ### Added
 
+- Mermaid diagrams in the README and documentation explain the prompt lifecycle,
+  return contract, and live preview workflow.
 - `/programmatic-prompt build [request]` sends the agent a workflow prompt
   backed by the installed package's local docs for authoring and verifying the
   prompt spec.
