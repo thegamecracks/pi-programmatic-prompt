@@ -8,6 +8,7 @@ import type {
   NormalizedBuildSystemPromptOptions,
   Theme,
 } from "@earendil-works/pi-coding-agent";
+import { fuzzyFilter } from "@earendil-works/pi-tui";
 
 import { buildPromptKickoff, packageDocsRoot } from "./build-prompt.ts";
 import { promptSpecPath, resolvePromptSpec } from "./prompt-session.ts";
@@ -18,6 +19,22 @@ const PREVIEW_ENTRY_TYPE = "programmatic-prompt-preview";
 
 /** Usage text shared by slash-command argument errors. */
 const USAGE = "Usage: /programmatic-prompt <check|echo|build>";
+
+/** Slash-command subcommands offered by argument autocomplete. */
+const SUBCOMMANDS = [
+  {
+    name: "check",
+    description: "Preview the latest spec and compare it with the active session prompt",
+  },
+  {
+    name: "echo",
+    description: "Preview the latest spec and show it in the transcript or send it to the agent",
+  },
+  {
+    name: "build",
+    description: "Send the agent instructions to configure the prompt spec",
+  },
+];
 
 /** Snapshot and session state exposed by the extension to its slash command. */
 export interface CommandHooks {
@@ -171,6 +188,17 @@ export function registerProgrammaticPromptCommand(
   pi.registerEntryRenderer<PreviewEntryData>(PREVIEW_ENTRY_TYPE, renderPreviewEntry);
   pi.registerCommand("programmatic-prompt", {
     description: "Preview or build the prompt spec (check, echo, or build [request]).",
+    getArgumentCompletions: (prefix) => {
+      if (/\s/.test(prefix)) return null;
+      const items = fuzzyFilter(SUBCOMMANDS, prefix, (subcommand) => subcommand.name).map(
+        (subcommand) => ({
+          value: `${subcommand.name} `,
+          label: subcommand.name,
+          description: subcommand.description,
+        }),
+      );
+      return items.length > 0 ? items : null;
+    },
     handler: async (args, ctx) => {
       const [subcommand = "", ...requestParts] = args.trim().split(/\s+/).filter(Boolean);
       const request = requestParts.join(" ");

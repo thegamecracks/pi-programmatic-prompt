@@ -36,7 +36,14 @@ interface Notification {
   type: "info" | "warning" | "error" | undefined;
 }
 
+interface CompletionItem {
+  value: string;
+  label: string;
+  description?: string;
+}
+
 type CommandHandler = (args: string, ctx: ExtensionCommandContext) => Promise<void>;
+type ArgumentCompletions = (prefix: string) => CompletionItem[] | null;
 
 function registerExtensionCommand(options: { docsRoot?: string; agentDir?: string } = {}) {
   let renderer:
@@ -47,13 +54,22 @@ function registerExtensionCommand(options: { docsRoot?: string; agentDir?: strin
       ) => { render(width: number): readonly string[]; invalidate(): void })
     | undefined;
   let handler: CommandHandler | undefined;
+  let getArgumentCompletions: ArgumentCompletions | undefined;
   const sentUserMessages: string[] = [];
   const pi = {
     registerEntryRenderer(_type: string, registered: typeof renderer) {
       renderer = registered;
     },
-    registerCommand(_name: string, registered: { description?: string; handler: CommandHandler }) {
+    registerCommand(
+      _name: string,
+      registered: {
+        description?: string;
+        getArgumentCompletions?: ArgumentCompletions;
+        handler: CommandHandler;
+      },
+    ) {
       handler = registered.handler;
+      getArgumentCompletions = registered.getArgumentCompletions;
     },
     sendUserMessage(content: string) {
       sentUserMessages.push(content);
@@ -71,7 +87,8 @@ function registerExtensionCommand(options: { docsRoot?: string; agentDir?: strin
   );
   assert.ok(renderer);
   assert.ok(handler);
-  return { renderer, handler, sentUserMessages };
+  assert.ok(getArgumentCompletions);
+  return { renderer, handler, getArgumentCompletions, sentUserMessages };
 }
 
 function makeCommandContext(notifications: Notification[]): ExtensionCommandContext {
@@ -116,6 +133,44 @@ describe("latest spec preview entry renderer", () => {
     const component = renderer({ data: { content: 42 } }, { expanded: true }, theme);
 
     assert.deepEqual(component.render(80), ["Latest spec preview (Ctrl+O to collapse)", "", ""]);
+  });
+});
+
+describe("programmatic-prompt argument completions", () => {
+  test("offers all subcommands with descriptions", () => {
+    const { getArgumentCompletions } = registerExtensionCommand();
+
+    const items = getArgumentCompletions("");
+
+    assert.deepEqual(
+      items?.map((item) => ({ value: item.value, label: item.label })),
+      [
+        { value: "check ", label: "check" },
+        { value: "echo ", label: "echo" },
+        { value: "build ", label: "build" },
+      ],
+    );
+    assert.ok(
+      items?.every((item) => typeof item.description === "string" && item.description.trim()),
+      "every subcommand should show a description",
+    );
+  });
+
+  test("filters subcommands fuzzily", () => {
+    const { getArgumentCompletions } = registerExtensionCommand();
+
+    assert.deepEqual(
+      ["ech", "chk", "bu", "nope"].map(
+        (prefix) => getArgumentCompletions(prefix)?.map((item) => item.label) ?? null,
+      ),
+      [["echo"], ["check"], ["build"], null],
+    );
+  });
+
+  test("stops offering completions after arguments start", () => {
+    const { getArgumentCompletions } = registerExtensionCommand();
+
+    assert.equal(getArgumentCompletions("build omit docs"), null);
   });
 });
 
