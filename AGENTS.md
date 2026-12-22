@@ -35,9 +35,9 @@ and docs builds with the commands in
   `node_modules/@earendil-works/pi-coding-agent/docs/extensions.md`, hook
   chaining in `dist/core/extensions/runner.js`, and prompt rendering in
   `dist/core/system-prompt.js`.
-- **When building or debugging live prompt capture**: see
-  `../pi-read-system-prompt/read-system-prompt.ts` for the network-free
-  session/capture harness pattern.
+- **When building or debugging live prompt capture**: read `src/live-session.ts`
+  and `docs/contributing/agent-notes.md` for the network-free harness,
+  provider-layer capture, and `streamOptions` gotchas.
 - **When editing the resolver, extension adapter, test harness, preview CLI, or
   examples**: read `docs/contributing/agent-notes.md` for failure modes and
   harness details.
