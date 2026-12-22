@@ -15,6 +15,9 @@ and this project adheres to
   prompt spec.
 - `/programmatic-prompt` argument completion suggests `check`, `echo`, and
   `build` with descriptions.
+- Harbor eval tasks under `evals/` exercise the `/programmatic-prompt build`
+  kickoff against snapshot fixtures, with oracle-validated reference specs,
+  semantic assertions, and protected-file guardrails.
 
 ## [1.0.0] - 2026-12-21
 
