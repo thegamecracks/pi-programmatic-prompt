@@ -10,6 +10,10 @@ and this project adheres to
 
 ### Added
 
+- `show_programmatic_prompt` lets `/programmatic-prompt build` agents preview
+  the latest spec from disk and compare it with the active session prompt. The
+  tool stays available for the rest of the session until `/new`, `/reload`, or
+  exiting Pi.
 - Mermaid diagrams in the README and documentation explain the prompt lifecycle,
   return contract, and live preview workflow.
 - `/programmatic-prompt build [request]` sends the agent a workflow prompt
@@ -20,6 +24,18 @@ and this project adheres to
 - Harbor eval tasks under `evals/` exercise the `/programmatic-prompt build`
   kickoff against snapshot fixtures, with oracle-validated reference specs,
   semantic assertions, and protected-file guardrails.
+
+### Changed
+
+- The `/programmatic-prompt build` workflow verifies each edit with
+  `show_programmatic_prompt` instead of asking the user to relay previews
+  through `echo`.
+- `/programmatic-prompt echo` directly appends the collapsed preview to the
+  transcript for user debugging.
+
+### Removed
+
+- The **Send to agent** option from `/programmatic-prompt echo`.
 
 ## [1.0.0] - 2026-12-21
 

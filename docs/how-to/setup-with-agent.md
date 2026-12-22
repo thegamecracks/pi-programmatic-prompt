@@ -32,13 +32,25 @@ reads those local files so its instructions match the installed package version
 instead of the public site. When you did not pass a request, the agent asks what
 you would like to change before editing anything.
 
-The agent edits only `<agent-dir>/programmatic-prompt.ts`, then asks you to run
-`/programmatic-prompt echo` and choose **Send to agent**. The preview returns to
-the same agent, which compares it with your requirements, fixes mismatches, and
-repeats the loop until you are satisfied. It then suggests starting `/new` for a
-clean session or running `/reload` to apply the change to the current session,
-noting that reloading changes the leading system prompt and invalidates Pi's
-provider prefix cache.
+The `build` command registers a `show_programmatic_prompt` tool in the current
+session. The agent edits only `<agent-dir>/programmatic-prompt.ts`, calls the
+tool after each edit to preview the latest spec, compares the preview with your
+requirements, and fixes mismatches until you are satisfied. It then suggests
+starting `/new` for a clean session or running `/reload` to apply the change to
+the current session, noting that reloading changes the leading system prompt and
+invalidates Pi's provider prefix cache.
+
+The tool stays available for the rest of the current session. It disappears when
+`/new`, `/reload`, or exiting Pi starts a fresh extension runtime; run
+`/programmatic-prompt build` again to register it in the new session.
 
 If the installed package's documentation files are missing, the command reports
-an error instead of sending the workflow prompt.
+an error instead of registering the tool or sending the workflow prompt.
+
+## Without the build command
+
+If you ask your agent to edit `<agent-dir>/programmatic-prompt.ts` directly
+instead of running `/programmatic-prompt build`, `show_programmatic_prompt` is
+not registered. Verify the spec yourself with `/programmatic-prompt check` or
+`/programmatic-prompt echo`, and paste or describe the result if you want the
+agent to use it.

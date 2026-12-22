@@ -19,13 +19,10 @@ whether that preview matches the active session prompt. A preview that differs
 from the active session needs `/reload` before Pi uses it. A runtime that has
 not resolved its prompt yet reports that the next turn applies the latest spec.
 
-`echo` opens three choices:
-
-1. Show in transcript (collapsed) adds a TUI-only entry titled "Latest spec
-   preview". Expand it with Ctrl+O.
-2. Send to agent sends the exact preview text as a user message, so the agent
-   can read it and keep editing the spec.
-3. Cancel leaves the session alone.
+`echo` adds a collapsed TUI-only entry titled "Latest spec preview" to the
+transcript. Expand it with Ctrl+O to read the full prompt. It does not send
+anything to the agent; use it when you want to inspect the latest spec yourself
+while debugging.
 
 A preview is a stateless resolution of the latest spec file, separate from the
 fixed prompt in the active extension runtime:

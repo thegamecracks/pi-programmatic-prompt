@@ -57,9 +57,11 @@ cache owns the once-per-runtime error delivery: only the first resolution
 returns a failure diagnostic to the extension adapter, which forwards it to Pi's
 user notification once.
 
-`/programmatic-prompt check` and `/programmatic-prompt echo` use a separate
-stateless resolution, so they preview the latest spec file without changing the
-fixed session prompt. Run `/reload` when you want Pi to use the preview.
+`/programmatic-prompt check`, `/programmatic-prompt echo`, and the
+`show_programmatic_prompt` tool registered by `/programmatic-prompt build` use a
+separate stateless resolution, so they preview the latest spec file without
+changing the fixed session prompt. Run `/reload` when you want Pi to use the
+preview.
 
 ## How specs and helper modules are loaded
 

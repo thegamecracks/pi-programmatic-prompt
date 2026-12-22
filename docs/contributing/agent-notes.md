@@ -12,8 +12,8 @@ slash command, live session harness, CLI, test harness, or example specs.
   filename before importing it so every `resolvePromptSpec()` call re-evaluates
   an edited `programmatic-prompt.ts` while relative imports still resolve from
   the same directory. `PromptSession` caches the first result for the extension
-  runtime; `check`, `echo`, and CLI `preview` call the stateless resolver
-  directly.
+  runtime; `check`, `echo`, the build preview tool, and CLI `preview` call the
+  stateless resolver directly.
 - `bun:test` in Bun 1.5 exposes `afterAll`, not `after`; use `afterAll` for
   temp-directory cleanup.
 - The extension reads the spec path from `getAgentDir()`, which honours
@@ -45,11 +45,17 @@ slash command, live session harness, CLI, test harness, or example specs.
   `capture` still works for missing or broken specs. The CLI validates the file
   with `parsePromptSnapshot()` before writing the requested output.
 - `src/extension-commands.ts` registers `/programmatic-prompt` and its argument
-  completions. The `check` and `echo` subcommands call `resolvePromptSpec()`
-  fresh and never touch `PromptSession`, so they preview the latest file without
-  applying it. `build` sends the local-docs workflow kickoff from
-  `src/build-prompt.ts`. The extension keeps the latest pre-spec snapshot and
-  the active session prompt for comparison. Slash `capture` is intentionally
+  completions. The `check` and `echo` subcommands call `previewPrompt()` from
+  `src/prompt-preview.ts` and never touch `PromptSession`, so they preview the
+  latest file without applying it. `echo` only appends the collapsed preview to
+  the transcript. `build` validates local docs, activates
+  `show_programmatic_prompt` from `src/build-tool.ts`, and sends the local-docs
+  workflow kickoff from `src/build-prompt.ts`. The extension keeps the latest
+  pre-spec snapshot and the active session prompt for comparison through
+  `src/extension-runtime.ts`. The tool is registered only after `build` succeeds
+  (or at startup when the named extension factory receives
+  `{ activateBuildTool: true }` for Harbor evals); it remains session-scoped and
+  disappears on `/new`, `/reload`, or exit. Slash `capture` is intentionally
   absent.
 - `docs/how-to/capture-and-check-live-prompt.md` is the user-facing guide for
   the slash commands; `docs/contributing/cli.md` covers the contributor CLI.

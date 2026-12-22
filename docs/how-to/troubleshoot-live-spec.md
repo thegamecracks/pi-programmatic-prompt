@@ -8,7 +8,8 @@ Use these checks when a live Pi session does not use the prompt you expect.
   [Install the package in Pi](install-in-pi.md).
 - Run `/programmatic-prompt check` to preview the latest spec file. If it
   differs from the active session prompt, run `/reload` to apply it. Use
-  `/programmatic-prompt echo` to send the preview to the agent. See
+  `/programmatic-prompt echo` to add the collapsed preview to your transcript
+  for debugging. See
   [Check a prompt spec live](capture-and-check-live-prompt.md).
 - Confirm the spec exists at `<agent-dir>/programmatic-prompt.ts`. If you set
   `PI_CODING_AGENT_DIR`, use that agent directory. A missing spec is silent: the

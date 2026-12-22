@@ -37,11 +37,13 @@ Or pass an initial change request:
 
 The command sends your agent a workflow prompt that points it at this installed
 package's local documentation, asks what you would like to change when you did
-not pass a request, and edits `<agent-dir>/programmatic-prompt.ts`. After each
-edit, it asks you to run `/programmatic-prompt echo` and choose **Send to
-agent** so the agent can verify the preview and correct any mismatches. When you
-are satisfied, it suggests starting a `/new` session or using `/reload` to apply
-the change to the current session.
+not pass a request, and edits `<agent-dir>/programmatic-prompt.ts`. The command
+registers a `show_programmatic_prompt` tool so the agent can preview its latest
+spec after each edit, compare the preview with your requirements, and correct
+mismatches without interrupting you. The tool remains available for the rest of
+the session until `/new`, `/reload`, or exiting Pi. When you are satisfied, the
+agent suggests starting a `/new` session or using `/reload` to apply the change
+to the current session.
 
 ## How it works
 
