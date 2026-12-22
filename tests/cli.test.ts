@@ -1,7 +1,7 @@
 import { afterAll, describe, test } from "bun:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,6 +9,8 @@ import { fileURLToPath } from "node:url";
 const REPO_DIR = join(dirname(fileURLToPath(import.meta.url)), "..");
 const CLI_PATH = join(REPO_DIR, "src", "cli.ts");
 const EXAMPLE_SNAPSHOT_PATH = join(REPO_DIR, "examples", "snapshot.json");
+const EXTENSION_PATH = join(REPO_DIR, "src", "extension.ts");
+const MODEL = "openai/gpt-6.2-sol";
 const tempRoots: string[] = [];
 
 afterAll(() => {
@@ -62,11 +64,33 @@ function makeFixture(specSource?: string): {
   return { snapshotPath, snapshot };
 }
 
-function runCli(args: string[]) {
+function runCli(args: string[], env: Record<string, string> = {}) {
   return spawnSync(process.execPath, [CLI_PATH, ...args], {
     encoding: "utf8",
-    env: { ...process.env, PI_OFFLINE: "1" },
+    env: { ...process.env, PI_OFFLINE: "1", ...env },
   });
+}
+
+function makeLiveFixture(
+  specSource?: string,
+  extraExtensions: Record<string, string> = {},
+): { agentDir: string; cwd: string; specPath: string } {
+  const root = mkdtempSync(join(tmpdir(), "pi-programmatic-prompt-live-"));
+  tempRoots.push(root);
+  const agentDir = join(root, "agent");
+  const cwd = join(root, "project");
+  mkdirSync(join(agentDir, "extensions"), { recursive: true });
+  mkdirSync(cwd, { recursive: true });
+  writeFileSync(
+    join(agentDir, "extensions", "load-programmatic-prompt.ts"),
+    `export { default } from ${JSON.stringify(new URL(`file://${EXTENSION_PATH}`).href)};\n`,
+  );
+  for (const [name, source] of Object.entries(extraExtensions)) {
+    writeFileSync(join(agentDir, "extensions", name), source);
+  }
+  const specPath = join(agentDir, "programmatic-prompt.ts");
+  if (specSource !== undefined) writeFileSync(specPath, specSource);
+  return { agentDir, cwd, specPath };
 }
 
 describe("preview CLI", () => {
@@ -140,6 +164,171 @@ describe("preview CLI", () => {
 
     assert.equal(result.status, 0);
     assert.equal(result.stderr, "");
-    assert.match(result.stdout, /Usage: programmatic-prompt preview/);
+    assert.match(result.stdout, /Usage: programmatic-prompt <command>/);
+  });
+});
+
+describe("check and capture CLI", () => {
+  test("checks the extension layer from a live in-memory session", () => {
+    const fixture = makeLiveFixture(
+      `export default (snapshot) => "AUTHORED " + snapshot.options.cwd;`,
+    );
+
+    const result = runCli([
+      "check",
+      "extension",
+      "--agent-dir",
+      fixture.agentDir,
+      "--cwd",
+      fixture.cwd,
+      "--model",
+      MODEL,
+    ]);
+
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout, `AUTHORED ${fixture.cwd}\n`);
+    assert.equal(result.stderr, "");
+  });
+
+  test("checks both layers after provider request rewrites", () => {
+    const fixture = makeLiveFixture(`export default () => "EXTENSION TOKEN";`, {
+      "probe.ts": `
+export default function (pi) {
+  pi.on("before_provider_request", (event) => {
+    const payload = event.payload;
+    if (Array.isArray(payload.messages)) {
+      return { ...payload, messages: [...payload.messages, { role: "system", content: "PROVIDER TOKEN" }] };
+    }
+    if (Array.isArray(payload.input)) {
+      return { ...payload, input: [...payload.input, { role: "system", content: "PROVIDER TOKEN" }] };
+    }
+    return undefined;
+  });
+}
+`,
+    });
+
+    const result = runCli(
+      ["check", "--agent-dir", fixture.agentDir, "--cwd", fixture.cwd, "--model", MODEL],
+      { PI_CODING_AGENT_DIR: fixture.agentDir },
+    );
+
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /===== extension =====\nEXTENSION TOKEN\n/);
+    assert.match(result.stdout, /===== provider =====\n/);
+    assert.match(result.stdout, /EXTENSION TOKEN/);
+    assert.match(result.stdout, /PROVIDER TOKEN/);
+  });
+
+  test("prints fallback layers and reports spec errors", () => {
+    const fixture = makeLiveFixture(`export default () => { throw new Error("check boom"); };`);
+
+    const result = runCli(
+      [
+        "check",
+        "extension",
+        "--agent-dir",
+        fixture.agentDir,
+        "--cwd",
+        fixture.cwd,
+        "--model",
+        MODEL,
+      ],
+      { PI_CODING_AGENT_DIR: fixture.agentDir },
+    );
+
+    assert.equal(result.status, 1);
+    assert.match(result.stdout, /You are a coding assistant/);
+    assert.match(result.stderr, /programmatic-prompt failed: .*check boom/);
+  });
+
+  test("rejects bad check arguments", () => {
+    const invalidLayer = runCli(["check", "system"]);
+    assert.equal(invalidLayer.status, 1);
+    assert.match(invalidLayer.stderr, /Invalid layer selection/);
+
+    const extra = runCli(["check", "both", "extra"]);
+    assert.equal(extra.status, 1);
+    assert.match(extra.stderr, /Unexpected extra argument/);
+
+    const previewFlags = runCli(["preview", "fixture.json", "--cwd", "/tmp"]);
+    assert.equal(previewFlags.status, 1);
+    assert.match(previewFlags.stderr, /preview does not accept live-session options/);
+  });
+
+  test("captures a validated snapshot and previews it", () => {
+    const fixture = makeLiveFixture(
+      `export default (snapshot) => "CAPTURED " + snapshot.options.cwd;`,
+    );
+    const snapshotPath = join(fixture.agentDir, "nested", "snapshot.json");
+
+    const capture = runCli([
+      "capture",
+      snapshotPath,
+      "--agent-dir",
+      fixture.agentDir,
+      "--cwd",
+      fixture.cwd,
+      "--model",
+      MODEL,
+    ]);
+
+    assert.equal(capture.status, 0, capture.stderr);
+    assert.equal(capture.stdout, "");
+    const snapshot = JSON.parse(readFileSync(snapshotPath, "utf8")) as { agentDir: string };
+    assert.equal(snapshot.agentDir, fixture.agentDir);
+
+    const preview = runCli(["preview", snapshotPath]);
+    assert.equal(preview.status, 0, preview.stderr);
+    assert.equal(preview.stdout, `CAPTURED ${fixture.cwd}\n`);
+  });
+
+  test("captures even when the spec fails, so the fixture can reproduce it", () => {
+    const fixture = makeLiveFixture(`export default () => { throw new Error("capture boom"); };`);
+    const snapshotPath = join(fixture.agentDir, "snapshot.json");
+
+    const capture = runCli([
+      "capture",
+      snapshotPath,
+      "--agent-dir",
+      fixture.agentDir,
+      "--cwd",
+      fixture.cwd,
+      "--model",
+      MODEL,
+    ]);
+    assert.equal(capture.status, 0, capture.stderr);
+
+    const preview = runCli(["preview", snapshotPath]);
+    assert.equal(preview.status, 1);
+    assert.match(preview.stderr, /capture boom/);
+  });
+
+  test("reports missing capture output and unsupported live runs", () => {
+    const root = mkdtempSync(join(tmpdir(), "pi-programmatic-prompt-no-ext-"));
+    tempRoots.push(root);
+    const agentDir = join(root, "agent");
+    mkdirSync(agentDir, { recursive: true });
+
+    const missingPath = runCli(["capture"]);
+    assert.equal(missingPath.status, 1);
+    assert.match(missingPath.stderr, /Missing snapshot path/);
+
+    const noExtension = runCli(
+      [
+        "capture",
+        join(root, "snapshot.json"),
+        "--agent-dir",
+        agentDir,
+        "--cwd",
+        root,
+        "--model",
+        MODEL,
+        "--no-extensions",
+      ],
+      { PI_CODING_AGENT_DIR: agentDir },
+    );
+    assert.equal(noExtension.status, 1);
+    assert.match(noExtension.stderr, /did not capture a snapshot/);
   });
 });

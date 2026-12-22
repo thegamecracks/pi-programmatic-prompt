@@ -45,8 +45,10 @@ interface Harness {
   cwd: string;
   session: AgentSession;
   notifications: Notification[];
+  selections: Array<string | undefined>;
   specPath: string;
   sendPrompt(text: string): Promise<string>;
+  runCommand(text: string): Promise<void>;
   dispose(): void;
 }
 
@@ -72,10 +74,16 @@ function makeFixture(specSource?: string): Fixture {
   return { agentDir, cwd, specPath };
 }
 
-function makeUI(notifications: Notification[]): ExtensionUIContext {
+function makeUI(
+  notifications: Notification[],
+  selections: Array<string | undefined>,
+): ExtensionUIContext {
   return {
     notify(message: string, type?: "info" | "warning" | "error") {
       notifications.push({ message, type });
+    },
+    select(_title: string, _options: string[]): Promise<string | undefined> {
+      return Promise.resolve(selections.shift());
     },
   } as unknown as ExtensionUIContext;
 }
@@ -138,14 +146,19 @@ async function openHarness(
   sessionRef.current = session;
 
   const notifications: Notification[] = [];
-  await session.bindExtensions({ uiContext: makeUI(notifications) });
+  const selections: Array<string | undefined> = [];
+  await session.bindExtensions({ uiContext: makeUI(notifications, selections) });
 
   return {
     agentDir: fixture.agentDir,
     cwd: fixture.cwd,
     session,
     notifications,
+    selections,
     specPath: fixture.specPath,
+    async runCommand(text: string): Promise<void> {
+      await session.prompt(text);
+    },
     async sendPrompt(text: string): Promise<string> {
       captured = undefined;
       try {
@@ -282,6 +295,126 @@ describe("programmatic prompt extension", () => {
       assert.equal(await resumedHarness.sendPrompt("second"), "AFTER RESUME");
     } finally {
       resumedHarness.dispose();
+    }
+  });
+});
+
+describe("programmatic-prompt slash command", () => {
+  test("checks the latest spec file before the first turn without applying it", async () => {
+    const fixture = makeFixture(`export default () => "ONE";`);
+    const harness = await openHarness(fixture);
+    try {
+      writeFileSync(harness.specPath, `export default () => "TWO";`);
+      await harness.runCommand("/programmatic-prompt check");
+
+      assert.equal(harness.notifications.length, 1);
+      assert.equal(harness.notifications[0]?.type, "info");
+      assert.match(harness.notifications[0]?.message ?? "", /authored prompt \(3 chars\)/);
+      assert.match(harness.notifications[0]?.message ?? "", /not resolved yet/);
+
+      assert.equal(await harness.sendPrompt("first"), "TWO");
+
+      writeFileSync(harness.specPath, `export default () => "CHANGED";`);
+      await harness.runCommand("/programmatic-prompt check");
+      assert.match(
+        harness.notifications[1]?.message ?? "",
+        /differs from the active session prompt/,
+      );
+      assert.match(harness.notifications[1]?.message ?? "", /\/reload/);
+    } finally {
+      harness.dispose();
+    }
+  });
+
+  test("reports matching previews and no-override specs", async () => {
+    const fixture = makeFixture(`export default () => "STABLE";`);
+    const harness = await openHarness(fixture);
+    try {
+      assert.equal(await harness.sendPrompt("first"), "STABLE");
+      await harness.runCommand("/programmatic-prompt check");
+      assert.match(harness.notifications[0]?.message ?? "", /matches the active session prompt/);
+
+      writeFileSync(harness.specPath, `export default () => undefined;`);
+      await harness.runCommand("/programmatic-prompt check");
+      assert.match(harness.notifications[1]?.message ?? "", /no override/);
+
+      writeFileSync(harness.specPath, `export default () => { throw new Error("check boom"); };`);
+      await harness.runCommand("/programmatic-prompt check");
+      assert.equal(harness.notifications[2]?.type, "error");
+      assert.match(harness.notifications[2]?.message ?? "", /Result: error: .*check boom/);
+    } finally {
+      harness.dispose();
+    }
+  });
+
+  test("echo adds the latest spec preview to the transcript", async () => {
+    const fixture = makeFixture(`export default () => "ECHO PREVIEW";`);
+    const harness = await openHarness(fixture);
+    try {
+      harness.selections.push("Show in transcript (collapsed)");
+      await harness.runCommand("/programmatic-prompt echo");
+
+      assert.equal(harness.selections.length, 0);
+      assert.match(harness.notifications[0]?.message ?? "", /added to the transcript/);
+      const entry = harness.session.sessionManager
+        .getEntries()
+        .find(
+          (candidate) =>
+            candidate.type === "custom" && candidate.customType === "programmatic-prompt-preview",
+        );
+      assert.ok(entry);
+      assert.equal(entry.type, "custom");
+      if (entry.type !== "custom") throw new Error("expected a custom entry");
+      assert.deepEqual(entry.data, { content: "ECHO PREVIEW" });
+    } finally {
+      harness.dispose();
+    }
+  });
+
+  test("echo can send the preview to the agent", async () => {
+    const fixture = makeFixture(`export default () => "SEND PREVIEW";`);
+    const harness = await openHarness(fixture);
+    try {
+      harness.selections.push("Send to agent");
+      await harness.runCommand("/programmatic-prompt echo");
+      assert.match(harness.notifications[0]?.message ?? "", /sent to the agent/);
+    } finally {
+      harness.dispose();
+    }
+  });
+
+  test("echo cancels without adding an entry and reports spec errors", async () => {
+    const fixture = makeFixture(`export default () => "CANCELLED";`);
+    const harness = await openHarness(fixture);
+    try {
+      harness.selections.push("Cancel");
+      await harness.runCommand("/programmatic-prompt echo");
+      assert.equal(harness.notifications.length, 0);
+
+      writeFileSync(harness.specPath, `export default () => { throw new Error("echo boom"); };`);
+      await harness.runCommand("/programmatic-prompt echo");
+      assert.equal(harness.notifications[0]?.type, "error");
+      assert.match(harness.notifications[0]?.message ?? "", /echo boom/);
+    } finally {
+      harness.dispose();
+    }
+  });
+
+  test("reports usage for missing, unknown, and extra arguments", async () => {
+    const fixture = makeFixture(`export default () => "USAGE";`);
+    const harness = await openHarness(fixture);
+    try {
+      for (const command of [
+        "/programmatic-prompt",
+        "/programmatic-prompt unknown",
+        "/programmatic-prompt check extra",
+      ]) {
+        await harness.runCommand(command);
+        assert.equal(harness.notifications.at(-1)?.type, "error");
+        assert.match(harness.notifications.at(-1)?.message ?? "", /Usage:/);
+      }
+    } finally {
+      harness.dispose();
     }
   });
 });

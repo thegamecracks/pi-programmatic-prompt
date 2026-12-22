@@ -6,9 +6,9 @@ import { pathToFileURL } from "node:url";
 import type { PromptSnapshot } from "./prompt-snapshot.ts";
 
 /**
- * Result of resolving a prompt spec on the first turn of an extension runtime. An absent `prompt`
- * means Pi's base prompt passes through. `error` appears only on the first resolution, where it
- * means `prompt` is the frozen fallback base prompt.
+ * Result of one prompt spec evaluation. An absent `prompt` means Pi's base prompt passes through.
+ * An `error` means `prompt` is the fallback base prompt; `PromptSession` delivers it only once per
+ * runtime, while stateless previews return it on every evaluation.
  */
 export type PromptResolution =
   | { readonly prompt?: string; readonly error?: undefined }
@@ -36,7 +36,7 @@ const PROMPT_SPEC_FILENAME = "programmatic-prompt.ts";
  * @param agentDir Pi agent config directory containing `programmatic-prompt.ts`.
  * @returns Absolute or joined path to `<agentDir>/programmatic-prompt.ts`.
  */
-function specPathFor(agentDir: string): string {
+export function promptSpecPath(agentDir: string): string {
   return join(agentDir, PROMPT_SPEC_FILENAME);
 }
 
@@ -94,15 +94,15 @@ async function importSpec(specPath: string): Promise<unknown> {
 }
 
 /**
- * Resolve a prompt spec once. A missing spec is inert (`{}`). A string return becomes the prompt,
- * and `undefined` or `null` passes through. Invalid exports or returns, or a thrown error, fall
- * back to `snapshot.basePrompt` with an error.
+ * Resolve the latest prompt spec from disk without caching or delivering errors. A missing spec is
+ * inert (`{}`). A string return becomes the prompt, and `undefined` or `null` passes through.
+ * Invalid exports or returns, or a thrown error, fall back to `snapshot.basePrompt` with an error.
  *
- * @param specPath Path to the prompt spec module to evaluate.
  * @param snapshot Frozen prompt snapshot passed to the spec.
  * @returns The prompt resolution, including a fallback error when spec evaluation fails.
  */
-async function resolveOnce(specPath: string, snapshot: PromptSnapshot): Promise<PromptResolution> {
+export async function resolvePromptSpec(snapshot: PromptSnapshot): Promise<PromptResolution> {
+  const specPath = promptSpecPath(snapshot.agentDir);
   if (!existsSync(specPath)) {
     return {};
   }
@@ -144,7 +144,7 @@ export function createPromptSession(): PromptSession {
 
   return {
     async resolveSessionPrompt(snapshot) {
-      cached ??= resolveOnce(specPathFor(snapshot.agentDir), snapshot);
+      cached ??= resolvePromptSpec(snapshot);
       const resolution = await cached;
       if (resolution.error === undefined) {
         return resolution;

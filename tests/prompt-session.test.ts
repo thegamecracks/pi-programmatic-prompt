@@ -4,7 +4,12 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { createPromptSession, createPromptSnapshot, type PromptSnapshot } from "../src/index.ts";
+import {
+  createPromptSession,
+  createPromptSnapshot,
+  type PromptSnapshot,
+  resolvePromptSpec,
+} from "../src/index.ts";
 
 const tempRoots: string[] = [];
 
@@ -202,5 +207,39 @@ export default () => marker + ":" + join("a", "b");`,
       makeSnapshot({ agentDir: dir, basePrompt: "C" }),
     );
     assert.equal(fresh.prompt, "SECOND");
+  });
+});
+
+describe("resolvePromptSpec", () => {
+  test("returns no override when the spec is missing", async () => {
+    const dir = makeTempDir();
+
+    const resolution = await resolvePromptSpec(makeSnapshot({ agentDir: dir }));
+
+    assert.deepEqual(resolution, {});
+  });
+
+  test("re-evaluates the latest spec on every call", async () => {
+    const dir = makeTempDir();
+    const snapshot = makeSnapshot({ agentDir: dir });
+    writeSpec(dir, `export default () => "ONE";`);
+
+    assert.deepEqual(await resolvePromptSpec(snapshot), { prompt: "ONE" });
+
+    writeSpec(dir, `export default () => "TWO";`);
+    assert.deepEqual(await resolvePromptSpec(snapshot), { prompt: "TWO" });
+  });
+
+  test("returns pass-through and fallback errors without session state", async () => {
+    const dir = makeTempDir();
+    const snapshot = makeSnapshot({ agentDir: dir });
+
+    writeSpec(dir, `export default () => undefined;`);
+    assert.deepEqual(await resolvePromptSpec(snapshot), {});
+
+    const specPath = writeSpec(dir, `export default () => { throw new Error("boom"); };`);
+    const failed = await resolvePromptSpec(snapshot);
+    assert.equal(failed.prompt, "BASE PROMPT");
+    assert.equal(failed.error?.message, `Prompt spec at ${specPath} failed: boom`);
   });
 });

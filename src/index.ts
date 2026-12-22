@@ -3,6 +3,7 @@ export {
   createPromptSession,
   type PromptResolution,
   type PromptSession,
+  resolvePromptSpec,
 } from "./prompt-session.ts";
 export {
   createPromptSnapshot,
