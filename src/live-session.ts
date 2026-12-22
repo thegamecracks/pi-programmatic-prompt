@@ -265,11 +265,6 @@ async function runLiveSessionInDir(
     allowModelNetwork: false,
   });
   const model = selectModel(modelRuntime, settingsManager, options.model);
-  if (wantProvider && model.api === "pi-virtual") {
-    throw new Error(
-      `Cannot capture the provider prompt for virtual model ${model.provider}/${model.id}; pass --model with a physical model.`,
-    );
-  }
   await modelRuntime.setRuntimeApiKey(model.provider, DUMMY_API_KEY);
 
   const capture: { extension?: string; providerPayload?: unknown } = {};
@@ -335,13 +330,10 @@ async function runLiveSessionInDir(
   await session.bindExtensions({ uiContext });
 
   const originalStreamFunction = session.agent.streamFunction;
-  const interceptedFetch = Object.assign(
-    () => {
-      session.agent.abort();
-      return Promise.reject(new Error("Provider request intercepted before network access."));
-    },
-    { preconnect: () => Promise.resolve() },
-  ) as unknown as typeof fetch;
+  const interceptedFetch = (() => {
+    session.agent.abort();
+    return Promise.reject(new Error("Provider request intercepted before network access."));
+  }) as unknown as typeof fetch;
   session.agent.streamFunction = async (streamModel, context, streamOptions) =>
     originalStreamFunction(streamModel, context, {
       ...streamOptions,
@@ -356,27 +348,13 @@ async function runLiveSessionInDir(
   }
 
   try {
-    try {
-      await session.prompt(PROMPT_TEXT);
-    } catch (error) {
-      if (
-        (wantExtension && capture.extension === undefined) ||
-        (wantProvider && capture.providerPayload === undefined)
-      ) {
-        throw error;
-      }
-    }
+    await session.prompt(PROMPT_TEXT);
 
     const result: LivePromptResult = { diagnostics };
-    if (wantExtension) {
-      if (capture.extension === undefined)
-        throw new Error("Extension system prompt was not captured.");
+    if (wantExtension && capture.extension !== undefined) {
       (result as { extension?: string }).extension = capture.extension;
     }
-    if (wantProvider) {
-      if (capture.providerPayload === undefined) {
-        throw new Error("Provider payload was not captured.");
-      }
+    if (wantProvider && capture.providerPayload !== undefined) {
       (result as { provider?: string }).provider = extractSystemPromptFromPayload(
         capture.providerPayload,
       );
@@ -405,11 +383,14 @@ export async function readLivePrompts(options: LivePromptOptions): Promise<LiveP
 /**
  * Capture the exact snapshot the extension builds before resolving its session prompt.
  *
- * @param options Live prompt inspection options controlling cwd, agent dir, and model.
+ * @param options Live prompt options controlling cwd, agent dir, and model; `selection` is fixed to
+ *   the extension layer by the command.
  * @returns The validated snapshot captured from the in-memory session.
  * @throws Error when no snapshot is written or it fails snapshot validation.
  */
-export async function captureLiveSnapshot(options: LivePromptOptions): Promise<PromptSnapshot> {
+export async function captureLiveSnapshot(
+  options: Omit<LivePromptOptions, "selection">,
+): Promise<PromptSnapshot> {
   const root = mkdtempSync(join(tmpdir(), "pi-programmatic-prompt-capture-"));
   const capturePath = join(root, "snapshot.json");
   try {
