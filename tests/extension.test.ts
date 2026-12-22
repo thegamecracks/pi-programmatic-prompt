@@ -47,6 +47,7 @@ interface Harness {
   session: AgentSession;
   notifications: Notification[];
   selections: Array<string | undefined>;
+  prompts: string[];
   specPath: string;
   sendPrompt(text: string): Promise<string>;
   runCommand(text: string): Promise<void>;
@@ -121,9 +122,11 @@ async function openHarness(
 
   const sessionRef: { current?: AgentSession } = {};
   let captured: string | undefined;
+  const prompts: string[] = [];
   const capture = (pi: ExtensionAPI): void => {
     pi.on("before_agent_start", (event) => {
       captured = event.systemPrompt;
+      if (event.messageType === "user") prompts.push(event.prompt);
     });
     pi.on("agent_start", (_event, ctx) => {
       captured = ctx.getSystemPrompt();
@@ -163,6 +166,7 @@ async function openHarness(
     session,
     notifications,
     selections,
+    prompts,
     specPath: fixture.specPath,
     async runCommand(text: string): Promise<void> {
       await session.prompt(text);
@@ -308,6 +312,30 @@ describe("programmatic prompt extension", () => {
 });
 
 describe("programmatic-prompt slash command", () => {
+  test("build sends the local docs workflow to the agent", async () => {
+    const fixture = makeFixture();
+    const harness = await openHarness(fixture);
+    try {
+      await harness.runCommand("/programmatic-prompt build");
+      await harness.session.waitForIdle();
+
+      assert.equal(harness.notifications[0]?.type, "info");
+      assert.match(harness.notifications[0]?.message ?? "", /sent to the agent/);
+      const kickoff = harness.prompts[0] ?? "";
+      assert.ok(kickoff.includes("What would you like to change about the system prompt?"));
+      assert.ok(kickoff.includes(join(REPO_DIR, "docs", "how-to", "setup-with-agent.md")));
+      assert.ok(kickoff.includes(join(REPO_DIR, "docs", "reference", "prompt-snapshot.md")));
+      assert.ok(kickoff.includes(fixture.agentDir));
+
+      await harness.runCommand("/programmatic-prompt build remove the docs section");
+      await harness.session.waitForIdle();
+
+      assert.match(harness.prompts[1] ?? "", /remove the docs section/);
+    } finally {
+      harness.dispose();
+    }
+  });
+
   test("checks the latest spec file before the first turn without applying it", async () => {
     const fixture = makeFixture(`export default () => "ONE";`);
     const harness = await openHarness(fixture);

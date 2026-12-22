@@ -1,4 +1,7 @@
-/** Slash command for previewing the latest prompt spec without applying it to the session. */
+/**
+ * Slash command for previewing or building the latest prompt spec without applying it to the
+ * session.
+ */
 import type {
   ExtensionAPI,
   ExtensionCommandContext,
@@ -6,11 +9,15 @@ import type {
   Theme,
 } from "@earendil-works/pi-coding-agent";
 
+import { buildPromptKickoff, packageDocsRoot } from "./build-prompt.ts";
 import { promptSpecPath, resolvePromptSpec } from "./prompt-session.ts";
 import { createPromptSnapshot, type PromptSnapshot } from "./prompt-snapshot.ts";
 
 /** TUI-only session entry type for an expandable latest-spec preview. */
 const PREVIEW_ENTRY_TYPE = "programmatic-prompt-preview";
+
+/** Usage text shared by slash-command argument errors. */
+const USAGE = "Usage: /programmatic-prompt <check|echo|build>";
 
 /** Snapshot and session state exposed by the extension to its slash command. */
 export interface CommandHooks {
@@ -148,28 +155,50 @@ function compareToActive(hooks: CommandHooks, previewPrompt: string): string {
 }
 
 /**
- * Register the `programmatic-prompt` slash command with `check` and `echo` subcommands.
+ * Register the `programmatic-prompt` slash command with `check`, `echo`, and `build` subcommands.
  *
  * @param pi Pi extension API used to register the command and entry renderer.
  * @param hooks Snapshot and session state owned by the extension.
  * @param agentDir Pi agent config directory used to resolve the spec path.
+ * @param docsRoot Local package documentation directory used by the build workflow.
  */
 export function registerProgrammaticPromptCommand(
   pi: ExtensionAPI,
   hooks: CommandHooks,
   agentDir: string,
+  docsRoot = packageDocsRoot,
 ): void {
   pi.registerEntryRenderer<PreviewEntryData>(PREVIEW_ENTRY_TYPE, renderPreviewEntry);
   pi.registerCommand("programmatic-prompt", {
-    description: "Preview the latest prompt spec with check or echo.",
+    description: "Preview or build the prompt spec (check, echo, or build [request]).",
     handler: async (args, ctx) => {
-      const [subcommand, ...extra] = args.trim().split(/\s+/).filter(Boolean);
-      if (extra.length > 0) {
-        ctx.ui.notify("Usage: /programmatic-prompt <check|echo>", "error");
+      const [subcommand = "", ...requestParts] = args.trim().split(/\s+/).filter(Boolean);
+      const request = requestParts.join(" ");
+      if (subcommand !== "build" && request.length > 0) {
+        ctx.ui.notify(USAGE, "error");
         return;
       }
 
       await ctx.waitForIdle();
+      if (subcommand === "build") {
+        const result = buildPromptKickoff({
+          docsRoot,
+          agentDir,
+          ...(request.length > 0 ? { request } : {}),
+        });
+        if (result.missingDocs !== undefined) {
+          ctx.ui.notify(
+            `Programmatic prompt docs are missing: ${result.missingDocs.join(", ")}`,
+            "error",
+          );
+          return;
+        }
+
+        pi.sendUserMessage(result.kickoff);
+        ctx.ui.notify("Programmatic prompt build instructions sent to the agent.", "info");
+        return;
+      }
+
       const { snapshot, resolution } = await resolveLatest(hooks, ctx, agentDir);
       const previewPrompt = resolution.prompt ?? snapshot.basePrompt;
       const specPath = promptSpecPath(snapshot.agentDir);
@@ -216,7 +245,7 @@ export function registerProgrammaticPromptCommand(
         return;
       }
 
-      ctx.ui.notify("Usage: /programmatic-prompt <check|echo>", "error");
+      ctx.ui.notify(USAGE, "error");
     },
   });
 }

@@ -12,10 +12,42 @@ Install the package before asking your agent to write the spec. See
 Restart Pi or run `/reload` after installing so Pi loads the extension. An
 active extension with no spec is inert and leaves Pi's normal prompt in place.
 
-## Context for your agent
+## Build with the slash command
 
-The request below links to the Markdown version of this guide, which gives your
-agent direct links to the documentation it needs:
+In Pi, run:
+
+```text
+/programmatic-prompt build
+```
+
+You can pass an initial change request in the same command:
+
+```text
+/programmatic-prompt build omit the <docs> section and shorten skill listings
+```
+
+The command sends your agent a workflow prompt containing the installed
+package's local documentation root and paths to the files it needs. The agent
+reads those local files so its instructions match the installed package version
+instead of the public site. When you did not pass a request, the agent asks what
+you would like to change before editing anything.
+
+The agent edits only `<agent-dir>/programmatic-prompt.ts`, then asks you to run
+`/programmatic-prompt echo` and choose **Send to agent**. The preview returns to
+the same agent, which compares it with your requirements, fixes mismatches, and
+repeats the loop until you are satisfied. It then suggests starting `/new` for a
+clean session or running `/reload` to apply the change to the current session,
+noting that reloading changes the leading system prompt and invalidates Pi's
+provider prefix cache.
+
+If the installed package's documentation files are missing, the command reports
+an error instead of sending the workflow prompt.
+
+## Manual request fallback
+
+You can still paste a request directly to your agent. The request below links to
+the Markdown version of this guide, which gives your agent direct links to the
+documentation it needs:
 
 - [Prompt snapshot reference](../reference/prompt-snapshot.md): snapshot fields
   and the `basePrompt`/`options` split.
@@ -48,7 +80,7 @@ these instructions when asking for a spec:
 - Do not edit the installed package, `SYSTEM.md`, `APPEND_SYSTEM.md`, or
   `AGENTS.md`; the spec is the only file needed.
 
-## Ask your agent
+### Example request
 
 Describe the prompt changes you want. You can start from this request, which
 removes documentation, shortens skill listings, and directs agents to the
@@ -96,7 +128,7 @@ a short status, including whether the preview differs from the active session
 prompt. Both commands re-read the spec from disk and leave the current session
 prompt alone.
 
-When the preview looks right, run `/reload` to apply it. Reloading replaces the
-session's system prompt and invalidates Pi's provider prefix cache, as does
-editing other Pi-native prompt inputs such as `SYSTEM.md`. Start a fresh session
-if you want to avoid changing the current one.
+When the preview looks right, run `/reload` to apply it, or start a `/new`
+session for a clean session. Reloading replaces the session's system prompt and
+invalidates Pi's provider prefix cache, as does editing other Pi-native prompt
+inputs such as `SYSTEM.md`.

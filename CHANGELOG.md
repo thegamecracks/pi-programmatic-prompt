@@ -8,6 +8,12 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- `/programmatic-prompt build [request]` sends the agent a workflow prompt
+  backed by the installed package's local docs for authoring and verifying the
+  prompt spec.
+
 ## [1.0.0] - 2026-12-21
 
 This is the first release of @thegamecracks/pi-programmatic-prompt! 🎉

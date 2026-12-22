@@ -14,16 +14,39 @@ export default function (snapshot) {
 
 ## Quick start
 
-You can ask your Pi agent to write a prompt spec from your requirements. Install
-the package first:
+Install the package first:
 
 ```sh
 pi install npm:@thegamecracks/pi-programmatic-prompt@1.0.0
 ```
 
-Restart Pi or run `/reload`, then send your agent a request like this. Adapt the
-list and keep the link so the agent can find the setup guide and its linked
-references:
+Restart Pi or run `/reload` after installing so Pi loads the extension. An
+active extension with no spec is inert and leaves Pi's normal prompt in place.
+
+Inside Pi, run:
+
+```text
+/programmatic-prompt build
+```
+
+Or pass an initial change request:
+
+```text
+/programmatic-prompt build omit the <docs> section and shorten skill listings
+```
+
+The command sends your agent a workflow prompt that points it at this installed
+package's local documentation, asks what you would like to change when you did
+not pass a request, and edits `<agent-dir>/programmatic-prompt.ts`. After each
+edit, it asks you to run `/programmatic-prompt echo` and choose **Send to
+agent** so the agent can verify the preview and correct any mismatches. When you
+are satisfied, it suggests starting a `/new` session or using `/reload` to apply
+the change to the current session.
+
+### Manual request
+
+You can also send your agent a request yourself. Adapt the list and keep the
+link so the agent can find the setup guide and its linked references:
 
 ```text
 Help me configure my pi-programmatic-prompt spec. Read the agent setup guide first: https://blog.thegamecracks.xyz/pi-programmatic-prompt/docs/how-to/setup-with-agent/index.md
