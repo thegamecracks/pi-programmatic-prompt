@@ -71,6 +71,46 @@ describe("createPromptSession", () => {
     assert.deepEqual(emptyResolution, { prompt: "" });
   });
 
+  test("awaits an async spec before using its string result", async () => {
+    const dir = makeTempDir();
+    const session = createPromptSession();
+    writeSpec(dir, `export default async () => "ASYNC AUTHORED";`);
+
+    const resolution = await session.resolveSessionPrompt(makeSnapshot({ agentDir: dir }));
+
+    assert.deepEqual(resolution, { prompt: "ASYNC AUTHORED" });
+  });
+
+  test("reports a rejected promise as a spec error", async () => {
+    const dir = makeTempDir();
+    const session = createPromptSession();
+    const specPath = writeSpec(
+      dir,
+      `export default async () => { throw new Error("async boom"); };`,
+    );
+
+    const resolution = await session.resolveSessionPrompt(makeSnapshot({ agentDir: dir }));
+
+    assert.equal(resolution.prompt, "BASE PROMPT");
+    assert.equal(resolution.error?.message, `Prompt spec at ${specPath} failed: async boom`);
+  });
+
+  test("imports relative helper modules and node built-ins", async () => {
+    const dir = makeTempDir();
+    const session = createPromptSession();
+    writeFileSync(join(dir, "prompt-helper.ts"), `export const marker = "HELPER";\n`);
+    writeSpec(
+      dir,
+      `import { join } from "node:path";
+import { marker } from "./prompt-helper.ts";
+export default () => marker + ":" + join("a", "b");`,
+    );
+
+    const resolution = await session.resolveSessionPrompt(makeSnapshot({ agentDir: dir }));
+
+    assert.deepEqual(resolution, { prompt: "HELPER:a/b" });
+  });
+
   test("treats undefined and null returns as pass-through", async () => {
     const dir = makeTempDir();
 
