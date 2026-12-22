@@ -1,5 +1,5 @@
 /** Example prompt spec and snapshot fixture showing how to author a prompt from structured options. */
-import type { PromptSnapshot } from "../src/index.ts";
+import type { PromptSnapshot } from "../../src/index.ts";
 
 /**
  * Remove the first `<tag>...</tag>` block from `prompt`, returning the trimmed block and remaining

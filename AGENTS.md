@@ -56,4 +56,4 @@ and docs builds with the commands in
 - `src/capture.ts`, `src/live-session.ts`, `src/cli.ts`: snapshot capture
   handoff, network-free live session harness, and prompt CLI adapters.
 - `tests/*.test.ts`: unit and integration tests.
-- `examples/`: sample spec and snapshot fixture.
+- `docs/examples/`: sample spec and snapshot fixture.
