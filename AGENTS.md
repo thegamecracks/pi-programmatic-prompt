@@ -50,10 +50,12 @@ and docs builds with the commands in
   prompt session, and stateless spec resolver.
 - `scripts/docs.sh`, `zensical.toml`, `typedoc.json`: documentation build
   staging, site configuration, and API reference generation.
-- `src/prompt-snapshot.ts`, `src/prompt-session.ts`: snapshot contract and
-  resolver modules.
-- `src/extension.ts`, `src/extension-commands.ts`: Pi extension adapter and
-  `/programmatic-prompt` slash command.
+- `src/prompt-snapshot.ts`, `src/prompt-session.ts`, `src/prompt-preview.ts`:
+  snapshot contract, cached resolver, and stateless preview classification.
+- `src/extension.ts`, `src/extension-runtime.ts`, `src/extension-commands.ts`,
+  `src/build-prompt.ts`, `src/build-tool.ts`: Pi extension adapter, per-runtime
+  state, `/programmatic-prompt` slash command, build workflow kickoff, and
+  build-session preview tool.
 - `src/capture.ts`, `src/live-session.ts`, `src/cli.ts`: snapshot capture
   handoff, network-free live session harness, and prompt CLI adapters.
 - `tests/*.test.ts`: unit and integration tests.
