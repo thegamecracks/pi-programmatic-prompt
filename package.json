@@ -39,7 +39,7 @@
     "check": "bun check -p tsconfig.json",
     "fmt": "bun fmt",
     "fmt:check": "bun fmt --check",
-    "lint": "bun lint"
+    "lint": "bun lint --max-warnings=0"
   },
   "devDependencies": {
     "@earendil-works/pi-coding-agent": "^1.10.0",
