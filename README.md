@@ -5,12 +5,7 @@ system prompt. The spec is a plain TypeScript module whose default export
 receives a JSON-serializable snapshot of Pi's base prompt and structured prompt
 options.
 
-```ts
-// <agent-dir>/programmatic-prompt.ts
-export default function (snapshot) {
-  return `${snapshot.basePrompt}\n\nAlways answer in bullet points.`;
-}
-```
+![Recording of `/programmatic-prompt build` removing the `<docs>` section and verifying the new session prompt](docs/media/programmatic-prompt-build.gif)
 
 ## Quick start
 
