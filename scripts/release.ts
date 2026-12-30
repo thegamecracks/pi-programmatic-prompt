@@ -15,18 +15,14 @@ const PACKAGE_NAME = "@thegamecracks/pi-programmatic-prompt";
 const PACKAGE_JSON_PATH = join(REPO_DIR, "package.json");
 /** Path to the project changelog. */
 const CHANGELOG_PATH = join(REPO_DIR, "CHANGELOG.md");
-/** Version specifiers that uv treats as bump keywords instead of literal versions. */
-const BUMP_KEYWORDS = new Set([
-  "major",
-  "minor",
-  "patch",
-  "stable",
-  "alpha",
-  "beta",
-  "rc",
-  "post",
-  "dev",
-]);
+/** Allowed npm semver versions, including restricted prerelease suffixes. */
+const SEMVER_PATTERN =
+  /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-(alpha|beta|rc)\.(0|[1-9]\d*))?$/;
+/** Version specifiers treated as bump keywords instead of literal versions. */
+const BUMP_KEYWORDS = new Set(["major", "minor", "patch"]);
+/** Matches the Unreleased comparison link in the changelog footer. */
+const UNRELEASED_LINK_PATTERN =
+  /^\[Unreleased\]:[ \t]*(?:\r?\n[ \t]*)?([^\s]+)\/compare\/([^\s]+)\.\.\.HEAD$/m;
 
 /**
  * Run a command in the repository root.
@@ -65,13 +61,63 @@ function readPackageVersion(): string {
 }
 
 /**
- * Escape a string for literal use inside a regular expression.
+ * Ensure a version is a supported npm semver string.
  *
- * @param value Raw string to escape.
- * @returns The escaped string.
+ * @param version Version string to validate.
+ * @throws When the version is not strict semver or uses an unsupported prerelease.
  */
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function validateVersion(version: string): void {
+  if (!SEMVER_PATTERN.test(version)) {
+    throw new Error(
+      `Unsupported version "${version}". Use X.Y.Z or X.Y.Z-alpha.N, -beta.N, or -rc.N.`,
+    );
+  }
+}
+
+/**
+ * Convert an npm semver version into its PEP 440 equivalent.
+ *
+ * @param version Supported npm semver version.
+ * @returns PEP 440 version string used by pyproject.toml and uv.lock.
+ * @throws When the version is not supported.
+ */
+function toPep440Version(version: string): string {
+  validateVersion(version);
+
+  const match = /^(\d+\.\d+\.\d+)-(alpha|beta|rc)\.(\d+)$/.exec(version);
+  if (match === null) return version;
+
+  const base = match[1];
+  const label = match[2];
+  const number = match[3];
+  if (base === undefined || label === undefined || number === undefined) {
+    throw new Error(`Unable to convert version "${version}" to PEP 440.`);
+  }
+
+  const prefix = label === "alpha" ? "a" : label === "beta" ? "b" : "rc";
+  return `${base}${prefix}${number}`;
+}
+
+/**
+ * Resolve a bump keyword or explicit version into the target version.
+ *
+ * @param specifier Explicit version or major/minor/patch bump keyword.
+ * @returns The resolved target version.
+ * @throws When the specifier is invalid or cannot be resolved.
+ */
+function resolveTargetVersion(specifier: string): string {
+  if (!BUMP_KEYWORDS.has(specifier)) {
+    validateVersion(specifier);
+    return specifier;
+  }
+
+  const output = run(["bun", "pm", "version", specifier, "--dry-run"], true);
+  const resolved = output.startsWith("v") ? output.slice(1) : output;
+  if (resolved === "") {
+    throw new Error(`Unable to resolve the target version for "${specifier}".`);
+  }
+  validateVersion(resolved);
+  return resolved;
 }
 
 /**
@@ -118,36 +164,82 @@ function ensureChangelogLacksVersion(content: string, version: string): void {
 }
 
 /**
- * Insert a release heading into the changelog, leaving Unreleased empty.
+ * Escape a string for literal use inside a regular expression.
  *
- * @param version Version being released.
- * @throws When the changelog already contains the version heading.
+ * @param value Raw string to escape.
+ * @returns The escaped string.
  */
-function addChangelogHeading(version: string): void {
-  const content = readFileSync(CHANGELOG_PATH, "utf8");
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * Format a Markdown reference definition the way the Markdown formatter wraps it.
+ *
+ * @param label Reference label including square brackets.
+ * @param url Reference target URL.
+ * @returns Formatted reference definition line(s).
+ */
+function formatReference(label: string, url: string): string {
+  const line = `${label}: ${url}`;
+  return line.length <= 80 ? line : `${label}:\n  ${url}`;
+}
+
+/**
+ * Move Unreleased entries under a dated release heading and update comparison links.
+ *
+ * @param content Current changelog text.
+ * @param version Version being released.
+ * @param previous Previously released version.
+ * @returns Updated changelog text.
+ * @throws When the changelog is missing required sections, has no unreleased entries, already
+ *   contains the version, or has invalid comparison links.
+ */
+function formatChangelog(content: string, version: string, previous: string): string {
   ensureChangelogLacksVersion(content, version);
 
-  const date = new Date().toISOString().slice(0, 10);
-  const heading = `## [${version}] - ${date}`;
-
-  const unreleased = /^## \[Unreleased\][ \t]*\r?\n/m.exec(content);
-  let nextContent: string;
-  if (unreleased !== null) {
-    const before = content.slice(0, unreleased.index + unreleased[0].length);
-    const after = content.slice(unreleased.index + unreleased[0].length).replace(/^\r?\n/, "");
-    nextContent = `${before}\n${heading}\n\n${after}`;
-  } else {
-    const firstRelease = /^## \[/m.exec(content);
-    if (firstRelease !== null) {
-      nextContent =
-        content.slice(0, firstRelease.index) + `${heading}\n\n` + content.slice(firstRelease.index);
-    } else {
-      const base = content.endsWith("\n") ? content : `${content}\n`;
-      nextContent = `${base}\n${heading}\n`;
-    }
+  const unreleasedHeading = /^## \[Unreleased\][ \t]*\r?\n/m.exec(content);
+  if (unreleasedHeading === null) {
+    throw new Error("CHANGELOG.md has no [Unreleased] section.");
   }
 
-  writeFileSync(CHANGELOG_PATH, nextContent, "utf8");
+  const headingEnd = unreleasedHeading.index + unreleasedHeading[0].length;
+  const remainder = content.slice(headingEnd);
+  const nextHeading = /^## \[/m.exec(remainder);
+  const unreleasedBody = nextHeading === null ? remainder : remainder.slice(0, nextHeading.index);
+  if (unreleasedBody.trim() === "") {
+    throw new Error("CHANGELOG.md has no changes under [Unreleased]. Add a changelog line first.");
+  }
+
+  const linkMatch = UNRELEASED_LINK_PATTERN.exec(content);
+  if (linkMatch === null) {
+    throw new Error("CHANGELOG.md has no [Unreleased] comparison link.");
+  }
+
+  const baseUrl = linkMatch[1];
+  const previousTag = linkMatch[2];
+  if (baseUrl === undefined || previousTag === undefined) {
+    throw new Error("CHANGELOG.md has an invalid [Unreleased] comparison link.");
+  }
+
+  const expectedPreviousTag = `v${previous}`;
+  if (previousTag !== expectedPreviousTag) {
+    throw new Error(
+      `CHANGELOG.md [Unreleased] link compares from ${previousTag}, expected ${expectedPreviousTag}.`,
+    );
+  }
+
+  const date = new Date().toISOString().slice(0, 10);
+  const releaseHeading = `## [${version}] - ${date}`;
+  const afterHeading = remainder.replace(/^\r?\n/, "");
+  const withReleaseHeading = `${content.slice(0, headingEnd)}\n${releaseHeading}\n\n${afterHeading}`;
+
+  const links = [
+    formatReference("[Unreleased]", `${baseUrl}/compare/v${version}...HEAD`),
+    formatReference(`[${version}]`, `${baseUrl}/compare/${previousTag}...v${version}`),
+  ].join("\n");
+
+  return withReleaseHeading.replace(UNRELEASED_LINK_PATTERN, () => links);
 }
 
 /**
@@ -202,31 +294,29 @@ function main(): void {
   ensureCleanWorktree();
 
   const previous = readPackageVersion();
+  validateVersion(previous);
+  const expectedPep440 = toPep440Version(previous);
   const uvCurrent = run(["uv", "version", "--short", "--no-sync"], true);
-  if (uvCurrent !== previous) {
+  if (uvCurrent !== expectedPep440) {
     throw new Error(
-      `Version mismatch: package.json has ${previous}, but pyproject.toml has ${uvCurrent}.`,
+      `Version mismatch: package.json has ${previous} (${expectedPep440} in PEP 440), ` +
+        `but pyproject.toml has ${uvCurrent}.`,
     );
   }
 
-  const bumpArgs = BUMP_KEYWORDS.has(specifier) ? ["--bump", specifier] : [specifier];
-  const current = run(["uv", "version", "--dry-run", "--short", "--no-sync", ...bumpArgs], true);
-  if (current === "") {
-    throw new Error("Unable to resolve the target version with uv.");
-  }
-
+  const current = resolveTargetVersion(specifier);
   const tag = `v${current}`;
   ensureTagMissing(tag);
   const changelog = readFileSync(CHANGELOG_PATH, "utf8");
-  ensureChangelogLacksVersion(changelog, current);
+  const nextChangelog = formatChangelog(changelog, current, previous);
 
-  run(["uv", "version", ...bumpArgs, "--no-sync"]);
+  run(["uv", "version", toPep440Version(current), "--no-sync"]);
   run(["bun", "pm", "version", current, "--no-git-tag-version"]);
   updateDocumentationVersions(previous, current);
-  addChangelogHeading(current);
+  writeFileSync(CHANGELOG_PATH, nextChangelog, "utf8");
 
   run(["git", "add", "--all"]);
-  run(["git", "commit", "-m", `chore(release): ${tag}`]);
+  run(["git", "commit", "-m", `build: bump version to ${tag}`]);
   run(["git", "tag", tag]);
 
   run(["git", "show", "HEAD"]);
