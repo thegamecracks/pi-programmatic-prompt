@@ -63,9 +63,11 @@ Type "/programmatic-prompt build omit the <docs> section"
 Sleep 1s
 Enter
 # The preview tool sentinel fires before the agent's final reply finishes streaming.
-# Wait an extra beat so /new is typed from an idle session, not mid-response.
+# Wait until the working indicator is gone from the editor border so /new is typed
+# from an idle session, then leave a 1s beat before typing it.
 Wait+Screen@240s /Status: authored prompt/
-Sleep 10s
+Wait+Screen@60s /(?m)^─+$\n\n^─+$/
+Sleep 1s
 Screenshot .cache/vhs/programmatic-prompt-build/after-build.png
 Sleep 1s
 Type "/new"
@@ -76,6 +78,7 @@ Sleep 1s
 Type "Do you see a <docs> section in your system prompt?"
 Sleep 1s
 Enter
-Sleep 10s
+Wait+Screen@30s /Working/
+Wait+Screen@120s /(?m)^─+$\n\n^─+$/
 Screenshot .cache/vhs/programmatic-prompt-build/answer.png
 Sleep 3s
