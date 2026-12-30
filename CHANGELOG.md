@@ -61,3 +61,10 @@ and this project adheres to
 ## [1.0.0] - 2026-12-21
 
 This is the first release of @thegamecracks/pi-programmatic-prompt! 🎉
+
+[Unreleased]:
+  https://github.com/thegamecracks/pi-programmatic-prompt/compare/v2.0.0...HEAD
+[2.0.0]:
+  https://github.com/thegamecracks/pi-programmatic-prompt/compare/v1.0.0...v2.0.0
+[1.0.0]:
+  https://github.com/thegamecracks/pi-programmatic-prompt/releases/tag/v1.0.0
