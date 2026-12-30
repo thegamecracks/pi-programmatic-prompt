@@ -72,6 +72,13 @@ slash command, live session harness, CLI, test harness, or example specs.
   that path. `resolvePromptSpec()` is the stateless seam; `PromptSession` adds
   once-per-runtime caching and once-only error delivery. An absent `prompt`
   means pass through Pi's base prompt.
+- `src/extension-runtime.ts` also listens to `context_with_system` and rewrites
+  the leading system message in place to the fixed override prompt, clearing
+  later system patches and preserving the current tool declarations. This keeps
+  shallow transcript snapshots taken by extensions like
+  [pi-cached-compaction](https://github.com/nicobailon/pi-cached-compaction)
+  aligned with Pi's forced-prompt projection. Mutate message objects in place
+  rather than replacing the array so observers loaded earlier see the change.
 - The example spec lives as a fenced code block in
   `docs/examples/programmatic-prompt.md`, and the CLI test reads the snapshot
   fixture from `tests/fixtures/snapshot.json`. Keep both valid when editing the

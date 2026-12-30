@@ -89,8 +89,13 @@ change from `ctx.getSystemPrompt()` and require a second surface to maintain.
 
 The extension captures `event.systemPrompt` and `event.systemPromptOptions` into
 a frozen snapshot and treats the spec as the final prompt author. Extensions
-loaded after it still have the normal hook chain and can override the result.
-See the
+loaded after it still have the normal hook chain and can override the result. On
+every request, the extension also mirrors the fixed prompt into the leading
+system message of `context_with_system`. That keeps request-time transcript
+observers, such as
+[pi-cached-compaction](https://github.com/nicobailon/pi-cached-compaction),
+rebuilding requests from the same system prompt that Pi sends to the provider
+instead of the structured base prompt. See the
 [architecture decision](../adr/0001-runtime-fixed-prompt-at-extension-layer.md)
 for the alternatives that were rejected.
 

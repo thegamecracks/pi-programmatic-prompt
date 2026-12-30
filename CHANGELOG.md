@@ -8,6 +8,14 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Fixed
+
+- Request transcripts now mirror the fixed authored prompt in
+  `context_with_system`, so transcript-replaying extensions such as
+  [pi-cached-compaction](https://github.com/nicobailon/pi-cached-compaction)
+  rebuild requests with the same system prompt as the live provider payload
+  instead of falling back to Pi's structured base prompt.
+
 ## [2.0.0] - 2026-12-22
 
 ### Added
