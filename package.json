@@ -21,6 +21,7 @@
     "src",
     "docs",
     "!docs/_build",
+    "!docs/media",
     "CHANGELOG.md",
     "README.md",
     "GLOSSARY.md"

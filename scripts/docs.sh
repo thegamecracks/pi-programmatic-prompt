@@ -51,6 +51,10 @@ required_files=(
 published_globs=(
   "docs/**/*.md"
   "docs/images/**"
+  "docs/media/**/*.gif"
+  "docs/media/**/*.png"
+  "docs/media/**/*.mp4"
+  "docs/media/**/*.webm"
 )
 # Collection runs before the build tree is wiped, so without this the previous
 # run's links would be collected as if they were sources.
