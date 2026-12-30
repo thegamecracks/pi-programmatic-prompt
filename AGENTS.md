@@ -15,10 +15,14 @@ core design decision.
 - **When changing Pi extension hooks, prompt projection, or extension/session
   runtime lifecycle**: read
   [`docs/contributing/pi-host-internals.md`](docs/contributing/pi-host-internals.md).
-- **When building or debugging live prompt capture**: read `src/live-session.ts`
-  and [`docs/contributing/agent-notes.md`](docs/contributing/agent-notes.md).
-- **When editing the resolver, extension adapter, slash command, test harness,
-  preview CLI, or examples**: read
-  [`docs/contributing/agent-notes.md`](docs/contributing/agent-notes.md).
+- **When editing the prompt snapshot contract, prompt session/resolver,
+  stateless preview, or public package interface**: read
+  [`docs/contributing/prompt-core-notes.md`](docs/contributing/prompt-core-notes.md).
+- **When editing the extension adapter, slash command, build workflow or tool,
+  per-runtime state, or integration test harness**: read
+  [`docs/contributing/extension-notes.md`](docs/contributing/extension-notes.md).
+- **When building or debugging live prompt capture, or editing the CLI, snapshot
+  capture handoff, or provider-layer harness**: read
+  [`docs/contributing/capture-cli-notes.md`](docs/contributing/capture-cli-notes.md).
 - **When locating a module, or adding or moving source files or tests**: read
   [`docs/contributing/package-layout.md`](docs/contributing/package-layout.md).

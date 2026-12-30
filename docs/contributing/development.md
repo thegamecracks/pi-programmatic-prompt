@@ -26,7 +26,13 @@ transport, so they run without network access. For the command syntax, see the
 
 Run the full `bun test` when you need a coverage result. Filtered runs such as
 `bun test tests/cli.test.ts` still apply the global coverage threshold and can
-exit 1 even when every selected test passed.
+exit 1 even when every selected test passed. `bun:test` in Bun 1.5 exposes
+`afterAll`, not `after`; use `afterAll` for temp-directory cleanup.
+
+The example spec lives as a fenced code block in
+`docs/examples/programmatic-prompt.md`, and the CLI test reads the snapshot
+fixture from `tests/fixtures/snapshot.json`. Keep both valid when editing the
+example.
 
 `bun check` is Bun's native TypeScript typechecker, run with `-p tsconfig.json`.
 `tsconfig.json` extends both `@tsconfig/bun` and `@tsconfig/strictest`, so
