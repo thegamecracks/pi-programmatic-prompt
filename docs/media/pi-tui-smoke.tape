@@ -33,7 +33,7 @@ Set Columns 90
 Set Rows 28
 Set Theme "Catppuccin Mocha"
 Set Padding 20
-Set TypingSpeed 40ms
+Set TypingSpeed 50ms
 Set WindowBar Colorful
 Set BorderRadius 8
 Set MarginFill "#1e1e2e"
@@ -47,7 +47,7 @@ Type "clear" Enter
 Type "pi --offline --no-session --no-approve --no-context-files --no-skills --no-prompt-templates" Enter
 Wait+Screen /\[Extensions\]/
 Sleep 1s
-Set TypingSpeed 40ms
+Set TypingSpeed 50ms
 Show
 
 Sleep 1s
