@@ -13,7 +13,9 @@ export interface ProgrammaticPromptExtensionOptions {
 
 /**
  * Create a Pi extension factory. On each `before_agent_start`, snapshots the chained prompt and
- * asks a per-runtime session for the fixed session prompt, notifying once on spec failure.
+ * asks a per-runtime session for the fixed session prompt, notifying once on spec failure. On each
+ * request, mirrors the fixed prompt into `context_with_system` transcripts for transcript-replaying
+ * extensions.
  *
  * @param options Optional startup behavior used by eval adapters.
  * @returns Pi extension factory with command-gated build tool registration by default.
@@ -32,6 +34,7 @@ export function createProgrammaticPromptExtension(
 
     registerProgrammaticPromptCommand(pi, runtime.hooks, agentDir, { activateBuildTool });
     pi.on("before_agent_start", (event, ctx) => runtime.beforeAgentStart(event, ctx));
+    pi.on("context_with_system", (event) => runtime.contextWithSystem(event));
   };
 }
 
