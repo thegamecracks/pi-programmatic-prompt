@@ -94,6 +94,35 @@ uses. Use package discovery for normal work and keep `-e` for short experiments.
 
 Add notable user-facing changes under `## [Unreleased]` in `CHANGELOG.md`.
 
+## Cut a release
+
+Releases are tag-driven and use the changelog entry as the GitHub release notes.
+From a clean checkout with hooks installed, run:
+
+```sh
+bun scripts/release.ts 2.1.0
+bun scripts/release.ts minor   # major, minor, or patch
+```
+
+The script accepts an explicit semver version or `major`/`minor`/`patch`.
+Prereleases use explicit versions with `-alpha.N`, `-beta.N`, or `-rc.N` tags,
+such as `3.0.0-rc.1`. It requires entries under `## [Unreleased]` and an
+existing `[Unreleased]` comparison link.
+
+Before committing and tagging `vX.Y.Z`, the script syncs `package.json`,
+`pyproject.toml`, `uv.lock`, pinned package versions in the docs, and the
+changelog heading and comparison links. The commit message is
+`build: bump version to vX.Y.Z`. It never pushes; push the branch and tag
+explicitly:
+
+```sh
+git push origin main v2.1.0
+```
+
+Pushing a release tag triggers `.github/workflows/release.yml`, which validates
+the changelog entry, verifies the tag matches `package.json`, stages the npm
+publish, and creates or updates the GitHub release with the changelog entry.
+
 ## Build the documentation site
 
 Install the Python toolchain once in addition to Bun:
