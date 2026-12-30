@@ -29,7 +29,14 @@ Run the full `bun test` when you need a coverage result. Filtered runs such as
 exit 1 even when every selected test passed.
 
 `bun check` is Bun's native TypeScript typechecker, run with `-p tsconfig.json`.
-`bun fmt` and `bun lint` are Bun's native formatter and linter. `bun lint` loads
+`tsconfig.json` extends both `@tsconfig/bun` and `@tsconfig/strictest`, so
+strict flags such as `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`
+are on. `bun check` fails with TS18003 when the project has no TypeScript
+inputs, so keep at least `src/extension.ts` in the tsconfig include set.
+
+`bun fmt` and `bun lint` are Bun's native formatter and linter.
+[`bunfig.toml`](https://bun.com/docs/runtime/bunfig.md) configures the
+formatter, linter, test coverage, and install policy. `bun lint` loads
 `eslint-plugin-jsdoc` from `bunfig.toml` and requires JSDoc on modules,
 declarations, interfaces and their fields, and top-level constants in source and
 examples, including `@param`, `@returns`, and `@throws` tags where TypeDoc
@@ -76,6 +83,10 @@ pi -e ./pi-programmatic-prompt
 
 The `-e` path skips the package discovery and reload lifecycle that `pi install`
 uses. Use package discovery for normal work and keep `-e` for short experiments.
+
+## Update the changelog
+
+Add notable user-facing changes under `## [Unreleased]` in `CHANGELOG.md`.
 
 ## Build the documentation site
 
