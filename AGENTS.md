@@ -35,8 +35,8 @@ and docs builds with the commands in
   runtime lifecycle**: start with Pi's host extension docs at
   `node_modules/@earendil-works/pi-coding-agent/docs/extensions.md`, then
   inspect only targeted host sources such as `dist/core/extensions/runner.js`
-  and `dist/core/system-prompt.js`. Skip `dist/bundle/chunks/`: it is minified
-  and produces unusable search output.
+  and `dist/core/system-prompt.js`. Skip `dist/bundle/chunks/` (minified) and
+  `*.map` files (generated source maps): both produce unusable search output.
 - **When building or debugging live prompt capture**: read `src/live-session.ts`
   and `docs/contributing/agent-notes.md` for the network-free harness,
   provider-layer capture, and `streamOptions` gotchas.
