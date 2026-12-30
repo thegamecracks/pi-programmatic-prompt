@@ -6,9 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- The README now embeds a demo recording of the `/programmatic-prompt build` workflow, replacing the inline example spec.
+
 ### Fixed
 
-- Request transcripts now mirror the fixed authored prompt in `context_with_system`, so transcript-replaying extensions such as [pi-cached-compaction](https://github.com/nicobailon/pi-cached-compaction) rebuild requests with the same system prompt as the live provider payload instead of falling back to Pi's structured base prompt.
+- Request transcripts now mirror the fixed authored prompt and current tool loadout in `context_with_system`, clearing later system patches, so transcript-replaying extensions such as [pi-cached-compaction](https://github.com/nicobailon/pi-cached-compaction) rebuild requests with the same system prompt and tools as the live provider payload instead of falling back to Pi's structured base prompt.
 
 ## [2.0.0] - 2026-12-22
 
