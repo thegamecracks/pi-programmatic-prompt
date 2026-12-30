@@ -92,7 +92,9 @@ uses. Use package discovery for normal work and keep `-e` for short experiments.
 
 ## Update the changelog
 
-Add notable user-facing changes under `## [Unreleased]` in `CHANGELOG.md`.
+Add notable user-facing changes under `## [Unreleased]` in `CHANGELOG.md`. Keep
+each changelog entry on a single line because GitHub release notes render line
+breaks literally; Bun's formatter skips `CHANGELOG.md` for that reason.
 
 ## Cut a release
 

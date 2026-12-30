@@ -7,7 +7,8 @@ sortImports = true
 sortPackageJson = true
 sortTailwindcss = true
 jsdoc = true
-ignorePatterns = [".agents/skills/"]
+# GitHub release notes preserve line breaks, so CHANGELOG.md stays unwrapped.
+ignorePatterns = [".agents/skills/", "CHANGELOG.md"]
 
 [[fmt.overrides]]
 files = ["*.md", "*.mdx"]

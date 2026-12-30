@@ -174,18 +174,6 @@ function escapeRegExp(value: string): string {
 }
 
 /**
- * Format a Markdown reference definition the way the Markdown formatter wraps it.
- *
- * @param label Reference label including square brackets.
- * @param url Reference target URL.
- * @returns Formatted reference definition line(s).
- */
-function formatReference(label: string, url: string): string {
-  const line = `${label}: ${url}`;
-  return line.length <= 80 ? line : `${label}:\n  ${url}`;
-}
-
-/**
  * Move Unreleased entries under a dated release heading and update comparison links.
  *
  * @param content Current changelog text.
@@ -235,8 +223,8 @@ function formatChangelog(content: string, version: string, previous: string): st
   const withReleaseHeading = `${content.slice(0, headingEnd)}\n${releaseHeading}\n\n${afterHeading}`;
 
   const links = [
-    formatReference("[Unreleased]", `${baseUrl}/compare/v${version}...HEAD`),
-    formatReference(`[${version}]`, `${baseUrl}/compare/${previousTag}...v${version}`),
+    `[Unreleased]: ${baseUrl}/compare/v${version}...HEAD`,
+    `[${version}]: ${baseUrl}/compare/${previousTag}...v${version}`,
   ].join("\n");
 
   return withReleaseHeading.replace(UNRELEASED_LINK_PATTERN, () => links);
