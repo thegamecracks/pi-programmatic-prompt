@@ -48,6 +48,7 @@ Set MarginFill "#1e1e2e"
 Set Margin 20
 
 Hide
+Set TypingSpeed 0ms
 Type "export PS1='$ '; REPO_ROOT=$PWD; DEMO_DIR=$REPO_ROOT/.cache/vhs/programmatic-prompt-build; WORK_DIR=/tmp/pi-programmatic-prompt-vhs/programmatic-prompt-build/workspace; rm -rf $DEMO_DIR $WORK_DIR; mkdir -p $DEMO_DIR/agent $WORK_DIR; export PI_CODING_AGENT_DIR=$DEMO_DIR/agent; export OPENROUTER_API_KEY=$(PI_CODING_AGENT_DIR=$HOME/.pi/agent pi auth print-bearer-token --provider openrouter); cd $WORK_DIR; pi install $REPO_ROOT >/dev/null && echo setup-''ok" Enter
 Wait+Screen /setup-ok/
 Type "clear" Enter
@@ -56,6 +57,7 @@ Wait+Screen /\[Extensions\]/
 Sleep 1s
 Ctrl+T
 Sleep 1s
+Set TypingSpeed 40ms
 Show
 
 Sleep 1s

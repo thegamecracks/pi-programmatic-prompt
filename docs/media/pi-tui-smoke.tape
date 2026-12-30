@@ -40,12 +40,14 @@ Set MarginFill "#1e1e2e"
 Set Margin 20
 
 Hide
+Set TypingSpeed 0ms
 Type "export PS1='$ '; REPO_ROOT=$PWD; DEMO_DIR=$REPO_ROOT/.cache/vhs/pi-tui-smoke; WORK_DIR=/tmp/pi-programmatic-prompt-vhs/pi-tui-smoke/workspace; rm -rf $DEMO_DIR $WORK_DIR; mkdir -p $DEMO_DIR/agent $WORK_DIR; export PI_CODING_AGENT_DIR=$DEMO_DIR/agent; cd $WORK_DIR; pi install $REPO_ROOT >/dev/null && echo install-''ok" Enter
 Wait+Screen /install-ok/
 Type "clear" Enter
 Type "pi --offline --no-session --no-approve --no-context-files --no-skills --no-prompt-templates" Enter
 Wait+Screen /\[Extensions\]/
 Sleep 1s
+Set TypingSpeed 40ms
 Show
 
 Sleep 1s
