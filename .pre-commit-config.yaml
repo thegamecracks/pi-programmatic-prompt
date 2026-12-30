@@ -5,6 +5,11 @@ repos:
     rev: v6.0.0
     hooks:
       - id: check-added-large-files
+        exclude: &large_files ^docs/media/.+\.gif$
+      - id: check-added-large-files
+        name: check-added-large-files (large assets)
+        args: [--maxkb=2500]
+        files: *large_files
       - id: check-case-conflict
       - id: check-merge-conflict
       - id: check-illegal-windows-names
