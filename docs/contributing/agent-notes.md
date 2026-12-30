@@ -78,7 +78,13 @@ slash command, live session harness, CLI, test harness, or example specs.
   shallow transcript snapshots taken by extensions like
   [pi-cached-compaction](https://github.com/nicobailon/pi-cached-compaction)
   aligned with Pi's forced-prompt projection. Mutate message objects in place
-  rather than replacing the array so observers loaded earlier see the change.
+  rather than replacing the array so observers loaded earlier see the change. Pi
+  applies a `before_agent_start` `systemPrompt` override as `forceSystemPrompt`
+  after `context_with_system` handlers run: see
+  `_installAgentForcedPromptProjection` in
+  `node_modules/@earendil-works/pi-coding-agent/dist/core/agent-session.js` and
+  `emitContext` in
+  `node_modules/@earendil-works/pi-coding-agent/dist/core/extensions/runner.js`.
 - The example spec lives as a fenced code block in
   `docs/examples/programmatic-prompt.md`, and the CLI test reads the snapshot
   fixture from `tests/fixtures/snapshot.json`. Keep both valid when editing the
