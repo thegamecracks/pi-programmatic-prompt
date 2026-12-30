@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-30
+
 ### Added
 
 - The README now embeds a demo recording of the `/programmatic-prompt build` workflow, replacing the inline example spec.
@@ -42,6 +44,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 This is the first release of @thegamecracks/pi-programmatic-prompt! 🎉
 
-[Unreleased]: https://github.com/thegamecracks/pi-programmatic-prompt/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/thegamecracks/pi-programmatic-prompt/compare/v2.0.1...HEAD
+[2.0.1]: https://github.com/thegamecracks/pi-programmatic-prompt/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/thegamecracks/pi-programmatic-prompt/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/thegamecracks/pi-programmatic-prompt/releases/tag/v1.0.0
